@@ -162,51 +162,95 @@
         </header>
 
         <!-- MÓDULO 0: VISÃO DO DIA (HOME) -->
-        <main id="module-home" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Visão do Dia</h2>
-                    <p id="home-date-label" class="text-sm text-slate-500 mt-1.5">Resumo rápido do seu dia em todos os módulos.</p>
+        <main id="module-home" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <!-- Cabeçalho limpo no estilo do app de referência -->
+            <div class="text-center space-y-3">
+                <div class="flex items-center justify-center gap-2">
+                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-5 py-1.5 rounded-2xl shadow-sm">Meu Painel</h2>
                 </div>
-                <button onclick="switchModule('enem')" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm self-start sm:self-auto transition-colors">
-                    Ir para Central ENEM →
+                <p id="home-date-label" class="text-xs font-medium text-slate-500">Resumo rápido do seu dia em todos os módulos.</p>
+                <!-- Linha de resumo geral (Progresso / Saldo) -->
+                <div class="flex items-center justify-between bg-white border border-pink-100 rounded-2xl px-5 py-3 shadow-sm text-xs sm:text-sm font-bold text-slate-700">
+                    <span>Progresso: <span id="home-overall-progress" class="text-purple-600">0 / 0 (0%)</span></span>
+                    <span>Saldo: <span id="home-balance-val" class="text-pink-500">R$ 0,00</span></span>
+                </div>
+            </div>
+
+            <!-- Grade de Cards (2 colunas no celular, 3 no desktop) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <!-- Card 1: Cronograma -->
+                <button onclick="switchModule('enem'); switchTab('cronograma');" class="bg-pink-50/70 hover:bg-pink-100/70 border border-pink-100 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center gap-2.5 group">
+                    <span class="text-4xl group-hover:scale-110 transition-transform">📅</span>
+                    <span class="font-bold text-sm sm:text-base text-slate-800">Cronograma</span>
+                    <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+                        <span id="home-card-tasks">0 / 0</span>
+                        <span id="home-weekday-badge" class="text-purple-600 font-bold">Hoje</span>
+                    </div>
+                </button>
+
+                <!-- Card 2: Matérias -->
+                <button onclick="switchModule('enem'); switchTab('materias');" class="bg-pink-50/70 hover:bg-pink-100/70 border border-pink-100 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center gap-2.5 group">
+                    <span class="text-4xl group-hover:scale-110 transition-transform">📖</span>
+                    <span class="font-bold text-sm sm:text-base text-slate-800">Matérias</span>
+                    <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+                        <span id="home-card-subjects">0 / 0</span>
+                        <span id="home-card-subjects-pct" class="text-purple-600 font-bold">0%</span>
+                    </div>
+                </button>
+
+                <!-- Card 3: Questões & Erros -->
+                <button onclick="switchModule('enem'); switchTab('erros');" class="bg-pink-50/70 hover:bg-pink-100/70 border border-pink-100 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center gap-2.5 group">
+                    <span class="text-4xl group-hover:scale-110 transition-transform">🧩</span>
+                    <span class="font-bold text-sm sm:text-base text-slate-800">Caderno de Erros</span>
+                    <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+                        <span id="home-errors-count">0 pend.</span>
+                        <span id="home-card-accuracy" class="text-purple-600 font-bold">0% acert.</span>
+                    </div>
+                </button>
+
+                <!-- Card 4: Redações -->
+                <button onclick="switchModule('enem'); switchTab('redacoes');" class="bg-pink-50/70 hover:bg-pink-100/70 border border-pink-100 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center gap-2.5 group">
+                    <span class="text-4xl group-hover:scale-110 transition-transform">✍️</span>
+                    <span class="font-bold text-sm sm:text-base text-slate-800">Redações</span>
+                    <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+                        <span id="home-card-essays">0 textos</span>
+                        <span id="home-card-essays-avg" class="text-purple-600 font-bold">—</span>
+                    </div>
+                </button>
+
+                <!-- Card 5: Estudos Gerais -->
+                <button onclick="switchModule('estudos');" class="bg-pink-50/70 hover:bg-pink-100/70 border border-pink-100 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center gap-2.5 group">
+                    <span class="text-4xl group-hover:scale-110 transition-transform">📚</span>
+                    <span class="font-bold text-sm sm:text-base text-slate-800">Estudos Gerais</span>
+                    <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+                        <span id="home-card-gs">0 itens</span>
+                        <span id="home-card-gs-pct" class="text-purple-600 font-bold">0%</span>
+                    </div>
+                </button>
+
+                <!-- Card 6: Rotina & Saúde -->
+                <button onclick="switchModule('rotina');" class="bg-pink-50/70 hover:bg-pink-100/70 border border-pink-100 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center text-center gap-2.5 group">
+                    <span class="text-4xl group-hover:scale-110 transition-transform">💪</span>
+                    <span class="font-bold text-sm sm:text-base text-slate-800">Rotina & Saúde</span>
+                    <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+                        <span id="home-water-val">0 ml</span>
+                        <span id="home-card-habits" class="text-purple-600 font-bold">0 / 0</span>
+                    </div>
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
-                    <p class="text-xs font-bold uppercase opacity-90">📅 Tarefas de Hoje</p>
-                    <p id="home-tasks-count" class="text-3xl font-extrabold mt-1">0</p>
-                    <p id="home-tasks-sub" class="text-[11px] opacity-90 mt-1">pendentes no cronograma</p>
-                </div>
-                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
-                    <p class="text-xs font-bold uppercase opacity-90">💧 Água & Sono</p>
-                    <p id="home-water-val" class="text-3xl font-extrabold mt-1">0 ml</p>
-                    <p id="home-sleep-val" class="text-[11px] opacity-90 mt-1">Sono: —</p>
-                </div>
-                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
-                    <p class="text-xs font-bold uppercase opacity-90">🧩 Erros p/ Revisar</p>
-                    <p id="home-errors-count" class="text-3xl font-extrabold mt-1">0</p>
-                    <p class="text-[11px] opacity-90 mt-1">no caderno de erros</p>
-                </div>
-                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
-                    <p class="text-xs font-bold uppercase opacity-90">💰 Saldo Geral</p>
-                    <p id="home-balance-val" class="text-2xl font-extrabold mt-1">R$ 0,00</p>
-                    <p class="text-[11px] opacity-90 mt-1">em Finanças Pessoais</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+            <!-- Listas rápidas de hoje logo abaixo -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+                <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-sm space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-slate-800">Cronograma de Hoje</h3>
-                        <span id="home-weekday-badge" class="text-[11px] font-bold bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full"></span>
+                        <h3 class="font-bold text-sm text-slate-800">Cronograma de Hoje</h3>
+                        <button onclick="switchModule('enem'); switchTab('cronograma');" class="text-xs font-bold text-purple-600 hover:underline">Ver tudo</button>
                     </div>
                     <div id="home-tasks-list" class="space-y-2"></div>
                 </div>
-                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-sm space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-slate-800">Hábitos & Refeições Pendentes</h3>
+                        <h3 class="font-bold text-sm text-slate-800">Hábitos & Refeições Pendentes</h3>
                         <button onclick="switchModule('rotina')" class="text-xs font-bold text-purple-600 hover:underline">Abrir Rotina</button>
                     </div>
                     <div id="home-habits-list" class="space-y-2"></div>
@@ -515,6 +559,66 @@
                 </div>
             </div>
 
+            <!-- Bloco Acompanhamento de Peso (Meta: 50 kg) -->
+            <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-800">⚖️ Acompanhamento de Peso</h3>
+                        <p class="text-xs text-slate-500">Registre suas pesagens para acompanhar a evolução até a meta.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <span class="text-slate-500">Meta (kg):</span>
+                        <input type="number" step="0.1" min="30" max="250" id="weight-goal-input" onchange="updateWeightGoal(this.value)" class="w-16 rounded-lg border border-pink-200 px-2 py-1 text-center text-purple-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- Resumo Rápido -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-pink-50/70 border border-pink-100 rounded-xl p-3 text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Peso Atual</p>
+                        <p id="weight-current-label" class="text-lg font-extrabold text-pink-500">91,0 kg</p>
+                    </div>
+                    <div class="bg-pink-50/70 border border-pink-100 rounded-xl p-3 text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Meta</p>
+                        <p id="weight-goal-label" class="text-lg font-extrabold text-purple-600">50,0 kg</p>
+                    </div>
+                    <div class="bg-pink-50/70 border border-pink-100 rounded-xl p-3 text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Faltam</p>
+                        <p id="weight-remaining-label" class="text-lg font-extrabold text-slate-700">41,0 kg</p>
+                    </div>
+                    <div class="bg-pink-50/70 border border-pink-100 rounded-xl p-3 text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Variação Total</p>
+                        <p id="weight-diff-label" class="text-lg font-extrabold text-emerald-600">0,0 kg</p>
+                    </div>
+                </div>
+
+                <!-- Barra de progresso até a meta -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                        <span>Progresso até a meta</span>
+                        <span id="weight-pct-label" class="text-purple-600">0%</span>
+                    </div>
+                    <div class="w-full bg-purple-100 rounded-full h-2.5 overflow-hidden">
+                        <div id="weight-progress-bar" class="bg-purple-400 h-2.5 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Formulário de Registro -->
+                <form onsubmit="handleWeightSubmit(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input type="date" id="weight-date-input" required class="rounded-xl border border-pink-200 px-3 py-2 text-xs outline-none">
+                    <input type="number" step="0.1" min="20" max="300" id="weight-value-input" required placeholder="Peso em kg (ex: 89.5)" class="rounded-xl border border-pink-200 px-3 py-2 text-xs outline-none">
+                    <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-xs px-4 py-2 rounded-xl transition-colors">Registrar Peso</button>
+                </form>
+
+                <!-- Gráfico em Linha (SVG) -->
+                <div class="bg-slate-50 rounded-2xl p-3 border border-pink-100">
+                    <div id="weight-chart-container" class="w-full"></div>
+                </div>
+
+                <!-- Histórico de Pesagens -->
+                <div id="weight-history-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <!-- Hábitos -->
                 <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
@@ -545,7 +649,24 @@
                         <h3 class="font-bold text-slate-800">🥗 Plano Alimentar</h3>
                         <button onclick="resetMealsDay()" class="text-xs font-bold text-pink-500 hover:underline">Resetar checks</button>
                     </div>
-                    <div id="meals-list" class="space-y-2.5"></div>
+                    <!-- Resumo de Calorias Diárias (Meta 1200 kcal) -->
+                    <div class="bg-pink-50/70 border border-pink-100 rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-slate-700">Total do Dia</span>
+                            <span id="kcal-summary-label" class="text-purple-600">0 / 1200 kcal</span>
+                        </div>
+                        <div class="w-full bg-purple-100 rounded-full h-2.5 overflow-hidden">
+                            <div id="kcal-progress-bar" class="bg-purple-400 h-2.5 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span id="kcal-remaining-label" class="font-semibold text-emerald-600">Restam 1200 kcal</span>
+                            <label class="flex items-center gap-1 text-slate-500 font-semibold">
+                                Meta:
+                                <input type="number" id="kcal-goal-input" min="500" step="50" onchange="updateCalorieGoal(this.value)" class="w-16 rounded-lg border border-pink-200 px-1.5 py-0.5 text-[11px] text-center outline-none">
+                            </label>
+                        </div>
+                    </div>
+                    <div id="meals-list" class="space-y-3"></div>
                 </div>
             </div>
         </main>
@@ -751,10 +872,15 @@
             sleepHours: '',
             workouts: [],
             meals: [
-                { id: 'cafe', name: 'Café da Manhã', menu: '', done: false },
-                { id: 'almoco', name: 'Almoço', menu: '', done: false },
-                { id: 'lanche', name: 'Lanche', menu: '', done: false },
-                { id: 'jantar', name: 'Jantar', menu: '', done: false }
+                { id: 'cafe', name: 'Café da Manhã', menu: '', items: [], done: false },
+                { id: 'almoco', name: 'Almoço', menu: '', items: [], done: false },
+                { id: 'lanche', name: 'Lanche', menu: '', items: [], done: false },
+                { id: 'jantar', name: 'Jantar', menu: '', items: [], done: false }
+            ],
+            calorieGoal: 1200,
+            weightGoal: 50,
+            weightHistory: [
+                { id: 1, date: '2026-12-23', weight: 91.0 }
             ],
             transactions: [],
             recurringExpenses: [],
@@ -779,11 +905,18 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return JSON.parse(JSON.stringify(defaultData));
                 const parsed = JSON.parse(raw);
+                const mergedMeals = (Array.isArray(parsed.meals) && parsed.meals.length ? parsed.meals : defaultData.meals)
+                    .map(m => ({ ...m, items: Array.isArray(m.items) ? m.items : [] }));
                 return {
                     ...JSON.parse(JSON.stringify(defaultData)),
                     ...parsed,
                     subjects: parsed.subjects || defaultData.subjects,
-                    meals: Array.isArray(parsed.meals) && parsed.meals.length ? parsed.meals : defaultData.meals
+                    meals: mergedMeals,
+                    calorieGoal: Number(parsed.calorieGoal) || 1200,
+                    weightGoal: Number(parsed.weightGoal) || 50,
+                    weightHistory: Array.isArray(parsed.weightHistory) && parsed.weightHistory.length
+                        ? parsed.weightHistory
+                        : [{ id: 1, date: getTodayStr(), weight: 91.0 }]
                 };
             } catch {
                 return JSON.parse(JSON.stringify(defaultData));
@@ -914,7 +1047,7 @@
             });
 
             const today = getTodayStr();
-            ['essay-date', 'fin-date', 'sim-date'].forEach(id => {
+            ['essay-date', 'fin-date', 'sim-date', 'weight-date-input'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = today;
             });
@@ -927,17 +1060,63 @@
         }
         function renderHome() {
             const todayName = getTodayWeekdayName();
-            document.getElementById('home-weekday-badge').textContent = todayName;
+            const badge = document.getElementById('home-weekday-badge');
+            if (badge) badge.textContent = todayName;
             document.getElementById('home-date-label').textContent = `Hoje é ${todayName}, ${new Date().toLocaleDateString('pt-BR')}.`;
 
+            // Tarefas do dia
             const todayTasks = appData.tasks.filter(t => t.day === todayName);
-            const pendingTasks = todayTasks.filter(t => !t.done);
-            document.getElementById('home-tasks-count').textContent = pendingTasks.length;
-            document.getElementById('home-tasks-sub').textContent = `${todayTasks.length - pendingTasks.length} concluída(s) hoje`;
-            document.getElementById('home-water-val').textContent = `${appData.waterMl || 0} ml`;
-            document.getElementById('home-sleep-val').textContent = appData.sleepHours ? `Sono: ${appData.sleepHours}h` : 'Sono: não registrado';
-            document.getElementById('home-errors-count').textContent = appData.errors.filter(e => !e.reviewed).length;
+            const doneTasks = todayTasks.filter(t => t.done).length;
+            const cardTasks = document.getElementById('home-card-tasks');
+            if (cardTasks) cardTasks.textContent = `${doneTasks} / ${todayTasks.length}`;
 
+            // Matérias ENEM
+            let subjTotal = 0, subjDone = 0;
+            ENEM_AREAS.forEach(a => {
+                const list = appData.subjects[a.id] || [];
+                subjTotal += list.length;
+                subjDone += list.filter(s => s.done).length;
+            });
+            const subjPct = subjTotal ? Math.round((subjDone / subjTotal) * 100) : 0;
+            document.getElementById('home-card-subjects').textContent = `${subjDone} / ${subjTotal}`;
+            document.getElementById('home-card-subjects-pct').textContent = `${subjPct}%`;
+
+            // Resumo geral no topo (Matérias + Tarefas de hoje)
+            const overallTotal = subjTotal + todayTasks.length;
+            const overallDone = subjDone + doneTasks;
+            const overallPct = overallTotal ? Math.round((overallDone / overallTotal) * 100) : 0;
+            const overallEl = document.getElementById('home-overall-progress');
+            if (overallEl) overallEl.textContent = `${overallDone} / ${overallTotal} (${overallPct}%)`;
+
+            // Erros e Questões
+            const pendingErrors = appData.errors.filter(e => !e.reviewed).length;
+            document.getElementById('home-errors-count').textContent = `${pendingErrors} pend.`;
+            const totalQ = appData.questions.reduce((s, q) => s + q.total, 0);
+            const hitsQ = appData.questions.reduce((s, q) => s + q.correct, 0);
+            const accQ = totalQ ? Math.round((hitsQ / totalQ) * 100) : 0;
+            document.getElementById('home-card-accuracy').textContent = `${accQ}% acert.`;
+
+            // Redações
+            document.getElementById('home-card-essays').textContent = `${appData.essays.length} textos`;
+            const essayAvg = appData.essays.length
+                ? Math.round(appData.essays.reduce((s, e) => s + e.total, 0) / appData.essays.length)
+                : '—';
+            document.getElementById('home-card-essays-avg').textContent = essayAvg === '—' ? '—' : `méd. ${essayAvg}`;
+
+            // Estudos Gerais
+            const gsList = appData.generalStudies || [];
+            const gsDone = gsList.reduce((s, g) => s + Number(g.done || 0), 0);
+            const gsTotal = gsList.reduce((s, g) => s + Number(g.total || 0), 0);
+            const gsPct = gsTotal ? Math.round((gsDone / gsTotal) * 100) : 0;
+            document.getElementById('home-card-gs').textContent = `${gsList.length} itens`;
+            document.getElementById('home-card-gs-pct').textContent = `${gsPct}%`;
+
+            // Rotina & Saúde
+            document.getElementById('home-water-val').textContent = `${appData.waterMl || 0} ml`;
+            const hDone = appData.habits.filter(h => h.done).length;
+            document.getElementById('home-card-habits').textContent = `${hDone} / ${appData.habits.length}`;
+
+            // Saldo Financeiro
             const income = appData.transactions.filter(t => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
             const expense = appData.transactions.filter(t => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
             document.getElementById('home-balance-val').textContent = formatCurrency(income - expense);
@@ -1458,6 +1637,230 @@
         function deleteGeneralStudy(id) { appData.generalStudies = appData.generalStudies.filter(x => x.id !== id); saveData(); renderGeneralStudies(); }
 
         // ROTINA & SAÚDE
+        const FOOD_DB = [
+            { name: 'Arroz branco cozido', kcal100: 128 },
+            { name: 'Arroz integral cozido', kcal100: 124 },
+            { name: 'Feijão carioca cozido', kcal100: 76 },
+            { name: 'Feijão preto cozido', kcal100: 77 },
+            { name: 'Peito de frango grelhado', kcal100: 165 },
+            { name: 'Carne bovina magra grelhada', kcal100: 215 },
+            { name: 'Peixe grelhado (tilápia)', kcal100: 128 },
+            { name: 'Ovo cozido', kcal100: 155 },
+            { name: 'Ovo mexido', kcal100: 180 },
+            { name: 'Batata doce cozida', kcal100: 77 },
+            { name: 'Batata inglesa cozida', kcal100: 52 },
+            { name: 'Macarrão cozido', kcal100: 158 },
+            { name: 'Cuscuz de milho cozido', kcal100: 112 },
+            { name: 'Tapioca (goma)', kcal100: 240 },
+            { name: 'Pão francês', kcal100: 300 },
+            { name: 'Pão integral', kcal100: 253 },
+            { name: 'Aveia em flocos', kcal100: 394 },
+            { name: 'Banana', kcal100: 89 },
+            { name: 'Maçã', kcal100: 52 },
+            { name: 'Mamão', kcal100: 43 },
+            { name: 'Leite desnatado', kcal100: 35 },
+            { name: 'Leite integral', kcal100: 61 },
+            { name: 'Iogurte natural', kcal100: 61 },
+            { name: 'Queijo minas frescal', kcal100: 264 },
+            { name: 'Mussarela', kcal100: 330 },
+            { name: 'Salada (alface/tomate)', kcal100: 20 },
+            { name: 'Azeite de oliva', kcal100: 884 }
+        ];
+
+        function calcTotalCalories() {
+            return appData.meals.reduce((total, m) => {
+                const mealSum = (m.items || []).reduce((s, it) => s + Number(it.kcal || 0), 0);
+                return total + mealSum;
+            }, 0);
+        }
+
+        function updateCalorieGoal(val) {
+            const num = parseInt(val, 10);
+            if (!isNaN(num) && num >= 500) {
+                appData.calorieGoal = num;
+                saveData();
+                renderRoutine();
+            }
+        }
+
+        function toggleCustomFoodInputs(mealId, val) {
+            const box = document.getElementById(`meal-custom-${mealId}`);
+            if (box) box.classList.toggle('hidden', val !== '__custom__');
+        }
+
+        function addMealFood(e, mealId) {
+            e.preventDefault();
+            const meal = appData.meals.find(m => m.id === mealId);
+            if (!meal) return;
+            const sel = document.getElementById(`meal-food-${mealId}`).value;
+            const grams = parseFloat(document.getElementById(`meal-grams-${mealId}`).value);
+            if (isNaN(grams) || grams <= 0) return;
+
+            let name = '';
+            let kcal100 = 0;
+
+            if (sel === '__custom__') {
+                name = document.getElementById(`meal-custom-name-${mealId}`).value.trim();
+                kcal100 = parseFloat(document.getElementById(`meal-custom-kcal-${mealId}`).value);
+                if (!name || isNaN(kcal100) || kcal100 < 0) {
+                    showToast('Preencha nome e kcal/100g!', '⚠️');
+                    return;
+                }
+            } else {
+                const found = FOOD_DB.find(f => f.name === sel);
+                if (!found) return;
+                name = found.name;
+                kcal100 = found.kcal100;
+            }
+
+            const kcal = Math.round((grams / 100) * kcal100);
+            if (!Array.isArray(meal.items)) meal.items = [];
+            meal.items.push({ id: Date.now(), name, grams, kcal });
+            saveData();
+            renderRoutine();
+            showToast(`+${kcal} kcal adicionadas!`, '🥗');
+        }
+
+        function deleteMealFood(mealId, itemId) {
+            const meal = appData.meals.find(m => m.id === mealId);
+            if (!meal) return;
+            meal.items = (meal.items || []).filter(it => it.id !== itemId);
+            saveData();
+            renderRoutine();
+        }
+
+        // ACOMPANHAMENTO DE PESO
+        function updateWeightGoal(val) {
+            const num = parseFloat(val);
+            if (!isNaN(num) && num >= 30 && num <= 250) {
+                appData.weightGoal = num;
+                saveData();
+                renderWeightTracker();
+            }
+        }
+
+        function handleWeightSubmit(e) {
+            e.preventDefault();
+            const date = document.getElementById('weight-date-input').value;
+            const weight = parseFloat(document.getElementById('weight-value-input').value);
+            if (!date || isNaN(weight)) return;
+
+            if (!Array.isArray(appData.weightHistory)) appData.weightHistory = [];
+            appData.weightHistory.push({ id: Date.now(), date, weight });
+            appData.weightHistory.sort((a, b) => a.date.localeCompare(b.date));
+            saveData();
+            document.getElementById('weight-value-input').value = '';
+            renderWeightTracker();
+            showToast(`Peso registrado: ${weight.toFixed(1).replace('.', ',')} kg!`, '⚖️');
+        }
+
+        function deleteWeightEntry(id) {
+            appData.weightHistory = (appData.weightHistory || []).filter(w => w.id !== id);
+            saveData();
+            renderWeightTracker();
+        }
+
+        function renderWeightTracker() {
+            const history = [...(appData.weightHistory || [])].sort((a, b) => a.date.localeCompare(b.date));
+            const goal = Number(appData.weightGoal) || 50;
+            const startWeight = history.length ? Number(history[0].weight) : 91;
+            const currentWeight = history.length ? Number(history[history.length - 1].weight) : 91;
+            const totalDiff = currentWeight - startWeight;
+            const remaining = currentWeight - goal;
+            const totalToLose = Math.max(0.1, startWeight - goal);
+            const lostSoFar = Math.max(0, startWeight - currentWeight);
+            const pct = currentWeight <= goal ? 100 : Math.min(100, Math.round((lostSoFar / totalToLose) * 100));
+
+            const goalInput = document.getElementById('weight-goal-input');
+            if (goalInput) goalInput.value = goal;
+            document.getElementById('weight-current-label').textContent = `${currentWeight.toFixed(1).replace('.', ',')} kg`;
+            document.getElementById('weight-goal-label').textContent = `${goal.toFixed(1).replace('.', ',')} kg`;
+            document.getElementById('weight-remaining-label').textContent = remaining > 0 ? `${remaining.toFixed(1).replace('.', ',')} kg` : 'Meta atingida! 🎉';
+
+            const diffEl = document.getElementById('weight-diff-label');
+            const diffSign = totalDiff > 0 ? '+' : '';
+            diffEl.textContent = `${diffSign}${totalDiff.toFixed(1).replace('.', ',')} kg`;
+            diffEl.className = `text-lg font-extrabold ${totalDiff <= 0 ? 'text-emerald-600' : 'text-rose-500'}`;
+
+            document.getElementById('weight-pct-label').textContent = `${pct}%`;
+            document.getElementById('weight-progress-bar').style.width = `${pct}%`;
+
+            // Gráfico em linha SVG
+            const chartBox = document.getElementById('weight-chart-container');
+            if (!history.length) {
+                chartBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Registre seu peso para ver o gráfico de evolução.</p>`;
+            } else {
+                const W = 560, H = 190, padL = 42, padR = 20, padT = 18, padB = 30;
+                const allVals = [...history.map(h => Number(h.weight)), goal];
+                const minV = Math.floor(Math.min(...allVals) - 2);
+                const maxV = Math.ceil(Math.max(...allVals) + 2);
+                const range = Math.max(1, maxV - minV);
+
+                const xFor = i => history.length === 1
+                    ? padL + (W - padL - padR) / 2
+                    : padL + (i / (history.length - 1)) * (W - padL - padR);
+                const yFor = v => padT + ((maxV - v) / range) * (H - padT - padB);
+
+                const linePoints = history.map((h, i) => `${xFor(i).toFixed(1)},${yFor(Number(h.weight)).toFixed(1)}`).join(' ');
+                const goalY = yFor(goal).toFixed(1);
+
+                const dots = history.map((h, i) => {
+                    const cx = xFor(i).toFixed(1);
+                    const cy = yFor(Number(h.weight)).toFixed(1);
+                    const shortDate = (h.date || '').slice(5).split('-').reverse().join('/');
+                    return `
+                        <circle cx="${cx}" cy="${cy}" r="4.5" fill="#f472b6" stroke="#ffffff" stroke-width="2" />
+                        <text x="${cx}" y="${(Number(cy) - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#7e22ce">${Number(h.weight).toFixed(1)}</text>
+                        <text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="9" fill="#64748b">${shortDate}</text>
+                    `;
+                }).join('');
+
+                chartBox.innerHTML = `
+                    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+                        <!-- Linha da Meta -->
+                        <line x1="${padL}" y1="${goalY}" x2="${W - padR}" y2="${goalY}" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="5,4" />
+                        <text x="${padL + 4}" y="${Number(goalY) - 4}" font-size="9" font-weight="700" fill="#9333ea">Meta: ${goal} kg</text>
+                        <!-- Eixo Y labels -->
+                        <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="9" fill="#94a3b8">${maxV}kg</text>
+                        <text x="${padL - 6}" y="${H - padB}" text-anchor="end" font-size="9" fill="#94a3b8">${minV}kg</text>
+                        <!-- Linha de Evolução -->
+                        ${history.length > 1 ? `<polyline fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />` : ''}
+                        ${dots}
+                    </svg>
+                `;
+            }
+
+            // Histórico reverso com indicador de ganho/perda
+            const listEl = document.getElementById('weight-history-list');
+            const reversed = history.map((item, idx) => {
+                const prev = idx > 0 ? Number(history[idx - 1].weight) : null;
+                const delta = prev !== null ? Number(item.weight) - prev : null;
+                return { ...item, delta };
+            }).reverse();
+
+            listEl.innerHTML = reversed.length
+                ? reversed.map(item => {
+                    const fmtDate = (item.date || '').split('-').reverse().join('/');
+                    let badge = `<span class="text-[10px] font-semibold text-slate-400">Inicial</span>`;
+                    if (item.delta !== null) {
+                        if (item.delta < 0) badge = `<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">↓ ${Math.abs(item.delta).toFixed(1).replace('.', ',')} kg</span>`;
+                        else if (item.delta > 0) badge = `<span class="text-[10px] font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full">↑ +${item.delta.toFixed(1).replace('.', ',')} kg</span>`;
+                        else badge = `<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">= manteve</span>`;
+                    }
+                    return `
+                        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-400 font-medium">${fmtDate}</span>
+                                <span class="font-extrabold text-slate-800">${Number(item.weight).toFixed(1).replace('.', ',')} kg</span>
+                                ${badge}
+                            </div>
+                            <button onclick="deleteWeightEntry(${item.id})" class="text-slate-300 hover:text-rose-500">✕</button>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-xs text-slate-400 text-center py-2">Nenhuma pesagem registrada.</p>`;
+        }
+
         function renderRoutine() {
             const waterMl = Number(appData.waterMl || 0);
             const waterPct = Math.min(100, Math.round((waterMl / 2500) * 100));
@@ -1489,15 +1892,82 @@
                 </div>
             `).join('');
 
-            document.getElementById('meals-list').innerHTML = appData.meals.map(m => `
-                <div class="p-2.5 rounded-xl bg-slate-50 space-y-1.5">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMeal('${m.id}')" class="accent-purple-500">
-                        <span class="text-xs font-bold text-slate-700">${escapeHtml(m.name)}</span>
-                    </label>
-                    <input type="text" value="${escapeHtml(m.menu)}" onchange="updateMealMenu('${m.id}', this.value)" placeholder="O que comer..." class="w-full rounded-lg border border-pink-200 px-2.5 py-1 text-xs outline-none">
+            // Resumo de calorias do dia
+            const goal = Number(appData.calorieGoal) || 1200;
+            const totalKcal = calcTotalCalories();
+            const kcalPct = Math.min(100, Math.round((totalKcal / goal) * 100));
+            const remaining = goal - totalKcal;
+
+            const goalInput = document.getElementById('kcal-goal-input');
+            if (goalInput) goalInput.value = goal;
+            const summaryLabel = document.getElementById('kcal-summary-label');
+            if (summaryLabel) summaryLabel.textContent = `${totalKcal} / ${goal} kcal`;
+            const bar = document.getElementById('kcal-progress-bar');
+            if (bar) {
+                bar.style.width = `${kcalPct}%`;
+                bar.className = `${remaining < 0 ? 'bg-rose-400' : 'bg-purple-400'} h-2.5 rounded-full transition-all`;
+            }
+            const remLabel = document.getElementById('kcal-remaining-label');
+            if (remLabel) {
+                if (remaining >= 0) {
+                    remLabel.textContent = `Restam ${remaining} kcal`;
+                    remLabel.className = 'font-semibold text-emerald-600';
+                } else {
+                    remLabel.textContent = `Excedeu ${Math.abs(remaining)} kcal`;
+                    remLabel.className = 'font-semibold text-rose-500';
+                }
+            }
+
+            const foodOptions = FOOD_DB.map(f => `<option value="${escapeHtml(f.name)}">${escapeHtml(f.name)} (${f.kcal100} kcal/100g)</option>`).join('')
+                + `<option value="__custom__">+ Outro alimento (personalizado)</option>`;
+
+            document.getElementById('meals-list').innerHTML = appData.meals.map(m => {
+                const items = Array.isArray(m.items) ? m.items : [];
+                const mealKcal = items.reduce((s, it) => s + Number(it.kcal || 0), 0);
+                return `
+                <div class="p-3 rounded-xl bg-slate-50 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMeal('${m.id}')" class="accent-purple-500">
+                            <span class="text-xs font-bold text-slate-700">${escapeHtml(m.name)}</span>
+                        </label>
+                        <span class="text-[11px] font-extrabold text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">${mealKcal} kcal</span>
+                    </div>
+
+                    <!-- Lista de alimentos adicionados -->
+                    ${items.length ? `
+                        <div class="space-y-1">
+                            ${items.map(it => `
+                                <div class="flex items-center justify-between text-[11px] bg-white border border-pink-100 rounded-lg px-2 py-1">
+                                    <span class="text-slate-700 font-medium truncate pr-2">${escapeHtml(it.name)} <span class="text-slate-400">(${it.grams}g)</span></span>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span class="font-bold text-pink-500">${it.kcal} kcal</span>
+                                        <button onclick="deleteMealFood('${m.id}', ${it.id})" class="text-slate-300 hover:text-rose-500">✕</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <!-- Formulário para adicionar alimento em gramas -->
+                    <form onsubmit="addMealFood(event, '${m.id}')" class="space-y-1.5 pt-1">
+                        <div class="flex gap-1.5">
+                            <select id="meal-food-${m.id}" onchange="toggleCustomFoodInputs('${m.id}', this.value)" class="flex-1 min-w-0 rounded-lg border border-pink-200 px-2 py-1 text-[11px] bg-white outline-none">
+                                ${foodOptions}
+                            </select>
+                            <input type="number" id="meal-grams-${m.id}" min="1" step="1" required placeholder="g" class="w-16 rounded-lg border border-pink-200 px-2 py-1 text-[11px] outline-none">
+                            <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold px-2.5 rounded-lg text-[11px]">+</button>
+                        </div>
+                        <div id="meal-custom-${m.id}" class="hidden flex gap-1.5">
+                            <input type="text" id="meal-custom-name-${m.id}" placeholder="Nome do alimento" class="flex-1 min-w-0 rounded-lg border border-pink-200 px-2 py-1 text-[11px] outline-none">
+                            <input type="number" id="meal-custom-kcal-${m.id}" min="0" step="1" placeholder="kcal/100g" class="w-20 rounded-lg border border-pink-200 px-2 py-1 text-[11px] outline-none">
+                        </div>
+                    </form>
                 </div>
-            `).join('');
+            `;
+            }).join('');
+
+            renderWeightTracker();
         }
         function handleHabitSubmit(e) { e.preventDefault(); const inp = document.getElementById('habit-name'); appData.habits.push({ id: Date.now(), name: inp.value.trim(), done: false }); inp.value = ''; saveData(); renderRoutine(); }
         function toggleHabit(id) { const h = appData.habits.find(x => x.id === id); if (h) { h.done = !h.done; saveData(); renderRoutine(); } }
