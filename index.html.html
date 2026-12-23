@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Organização Pessoal</title>
+    <!-- Configuração PWA -->
+    <meta name="theme-color" content="#f472b6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Meu Painel">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f472b6'/%3E%3Ctext x='50%25' y='55%25' font-size='96' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f472b6'/%3E%3Ctext x='50%25' y='55%25' font-size='96' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Modo Escuro Suave (tons noturnos de roxo/lilás e rosa) */
+        body.dark-mode { background-color: #16111d !important; color: #f3e8ff !important; }
+        body.dark-mode .bg-white { background-color: #211a2c !important; border-color: #382b4a !important; }
+        body.dark-mode .bg-pink-50, body.dark-mode .bg-pink-50\/40, body.dark-mode .bg-pink-50\/50 { background-color: #1a1423 !important; }
+        body.dark-mode .bg-slate-50 { background-color: #2a2138 !important; }
+        body.dark-mode .text-slate-800, body.dark-mode .text-slate-700 { color: #f5f3ff !important; }
+        body.dark-mode .text-slate-600, body.dark-mode .text-slate-500 { color: #c4b5fd !important; }
+        body.dark-mode .border-pink-100, body.dark-mode .border-pink-200, body.dark-mode .border-purple-200 { border-color: #3b2d52 !important; }
+        body.dark-mode input, body.dark-mode select, body.dark-mode textarea {
+            background-color: #181221 !important;
+            color: #f3e8ff !important;
+            border-color: #4c3b66 !important;
+        }
+    </style>
+</head>
+<body class="bg-pink-50/40 text-slate-800 min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0 transition-colors">
+
+    <!-- Menu Lateral (Desktop) -->
+    <aside class="hidden lg:flex flex-col w-64 bg-white border-r border-pink-100 h-screen sticky top-0 shrink-0 shadow-sm">
+        <div class="p-4 border-b border-pink-100">
+            <div class="bg-pink-400 text-white rounded-2xl p-3.5 shadow-sm">
+                <h1 class="text-base font-extrabold tracking-tight">Meu Painel</h1>
+                <p class="text-[11px] opacity-90 font-medium">Organização Pessoal & ENEM</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+            <button onclick="switchModule('home')" id="nav-desk-home" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all bg-pink-400 text-white shadow-sm">
+                <span>🏠</span> <span>Visão do Dia</span>
+            </button>
+            <button onclick="switchModule('enem')" id="nav-desk-enem" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-pink-50">
+                <span>🎯</span> <span>1. Central ENEM</span>
+            </button>
+            <button onclick="switchModule('estudos')" id="nav-desk-estudos" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-pink-50">
+                <span>📚</span> <span>2. Estudos Gerais</span>
+            </button>
+            <button onclick="switchModule('rotina')" id="nav-desk-rotina" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-pink-50">
+                <span>💪</span> <span>3. Rotina & Saúde</span>
+            </button>
+            <button onclick="switchModule('financas')" id="nav-desk-financas" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-pink-50">
+                <span>💰</span> <span>4. Finanças Pessoais</span>
+            </button>
+        </nav>
+
+        <!-- Pomodoro Desktop -->
+        <div class="p-3 border-t border-pink-100 space-y-2">
+            <div class="bg-pink-50/70 border border-pink-100 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-pink-600 uppercase">⏱ Pomodoro</span>
+                    <div class="flex gap-1">
+                        <button onclick="setPomodoroMode(25)" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-200/70 text-pink-700 hover:bg-pink-300/70">25/5</button>
+                        <button onclick="setPomodoroMode(50)" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-200/70 text-pink-700 hover:bg-pink-300/70">50/10</button>
+                    </div>
+                </div>
+                <div id="pomo-display-desktop" class="text-center text-2xl font-extrabold text-purple-600">25:00</div>
+                <div class="flex gap-1.5">
+                    <button onclick="togglePomodoro()" id="pomo-toggle-desktop" class="flex-1 bg-purple-400 hover:bg-purple-500 text-white text-xs font-bold py-1.5 rounded-xl transition-colors">Iniciar</button>
+                    <button onclick="resetPomodoro()" class="px-2.5 bg-white border border-pink-200 text-slate-600 text-xs font-bold py-1.5 rounded-xl hover:bg-pink-50">↺</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-purple-700 bg-purple-100 px-2.5 py-1.5 rounded-xl border border-purple-200 flex-1 justify-center">
+                    <span>🔥</span> <span id="desk-streak-count">0</span> dias
+                </div>
+                <button onclick="toggleDarkMode()" id="dark-mode-btn-desktop" class="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-700 border border-purple-200 text-xs font-bold" title="Alternar Modo Escuro">
+                    🌙
+                </button>
+            </div>
+
+            <!-- Seção Configurações / Dados -->
+            <div class="bg-pink-50/70 border border-pink-100 rounded-2xl p-2.5 space-y-1.5">
+                <p class="text-[10px] font-bold text-pink-600 uppercase px-1">⚙ Configurações / Dados</p>
+                <div class="flex gap-1.5">
+                    <button onclick="exportBackup()" class="flex-1 bg-white hover:bg-pink-50 border border-pink-200 text-pink-600 text-[10px] font-bold py-1.5 rounded-xl transition-colors" title="Baixar backup .json">
+                        ⬇ Exportar
+                    </button>
+                    <label class="flex-1 bg-white hover:bg-purple-50 border border-purple-200 text-purple-600 text-[10px] font-bold py-1.5 rounded-xl cursor-pointer text-center transition-colors" title="Restaurar backup .json">
+                        ⬆ Importar
+                        <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- Cabeçalho -->
+        <header class="bg-white/90 backdrop-blur-md border-b border-pink-100 sticky top-0 z-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-14 gap-3">
+                    <div class="lg:hidden flex items-center gap-2">
+                        <span class="bg-pink-400 text-white font-extrabold text-xs px-3 py-1.5 rounded-xl shadow-sm">Meu Painel</span>
+                    </div>
+
+                    <!-- Sub-abas da Central ENEM (Desktop) -->
+                    <div id="enem-subtabs-bar" class="hidden items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                        <button onclick="switchTab('cronograma')" id="tab-cronograma" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-purple-400 text-white shadow-sm">📅 Cronograma</button>
+                        <button onclick="switchTab('materias')" id="tab-materias" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-pink-50">📖 Matérias</button>
+                        <button onclick="switchTab('questoes')" id="tab-questoes" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-pink-50">✅ Questões</button>
+                        <button onclick="switchTab('simulados')" id="tab-simulados" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-pink-50">📝 Simulados</button>
+                        <button onclick="switchTab('erros')" id="tab-erros" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-pink-50">🧩 Caderno de Erros</button>
+                        <button onclick="switchTab('redacoes')" id="tab-redacoes" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-pink-50">✍️ Redações</button>
+                        <button onclick="switchTab('evolucao')" id="tab-evolucao" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-pink-50">📈 Evolução</button>
+                    </div>
+
+                    <!-- Badges Mobile -->
+                    <div class="lg:hidden flex items-center gap-1.5">
+                        <button onclick="toggleDarkMode()" id="dark-mode-btn-mobile" class="p-1.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200 text-xs" title="Alternar Modo Escuro">🌙</button>
+                        <div class="flex items-center gap-1 bg-purple-100 text-purple-700 border border-purple-200 px-2.5 py-1 rounded-full text-xs font-bold">
+                            <span>🔥</span> <span id="mobile-streak-count">0</span> dias
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-abas ENEM no Mobile -->
+                <div id="enem-subtabs-mobile" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+                    <button onclick="switchTab('cronograma')" class="tab-btn-m px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-purple-400 text-white" data-tab="cronograma">📅 Cronograma</button>
+                    <button onclick="switchTab('materias')" class="tab-btn-m px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600 bg-slate-50" data-tab="materias">📖 Matérias</button>
+                    <button onclick="switchTab('questoes')" class="tab-btn-m px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600 bg-slate-50" data-tab="questoes">✅ Questões</button>
+                    <button onclick="switchTab('simulados')" class="tab-btn-m px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600 bg-slate-50" data-tab="simulados">📝 Simulados</button>
+                    <button onclick="switchTab('erros')" class="tab-btn-m px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600 bg-slate-50" data-tab="erros">🧩 Erros</button>
+                    <button onclick="switchTab('redacoes')" class="tab-btn-m px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600 bg-slate-50" data-tab="redacoes">✍️ Redações</button>
+                    <button onclick="switchTab('evolucao')" class="tab-btn-m px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600 bg-slate-50" data-tab="evolucao">📈 Evolução</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MÓDULO 0: VISÃO DO DIA (HOME) -->
+        <main id="module-home" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Visão do Dia</h2>
+                    <p id="home-date-label" class="text-sm text-slate-500 mt-1.5">Resumo rápido do seu dia em todos os módulos.</p>
+                </div>
+                <button onclick="switchModule('enem')" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm self-start sm:self-auto transition-colors">
+                    Ir para Central ENEM →
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase opacity-90">📅 Tarefas de Hoje</p>
+                    <p id="home-tasks-count" class="text-3xl font-extrabold mt-1">0</p>
+                    <p id="home-tasks-sub" class="text-[11px] opacity-90 mt-1">pendentes no cronograma</p>
+                </div>
+                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase opacity-90">💧 Água & Sono</p>
+                    <p id="home-water-val" class="text-3xl font-extrabold mt-1">0 ml</p>
+                    <p id="home-sleep-val" class="text-[11px] opacity-90 mt-1">Sono: —</p>
+                </div>
+                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase opacity-90">🧩 Erros p/ Revisar</p>
+                    <p id="home-errors-count" class="text-3xl font-extrabold mt-1">0</p>
+                    <p class="text-[11px] opacity-90 mt-1">no caderno de erros</p>
+                </div>
+                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase opacity-90">💰 Saldo Geral</p>
+                    <p id="home-balance-val" class="text-2xl font-extrabold mt-1">R$ 0,00</p>
+                    <p class="text-[11px] opacity-90 mt-1">em Finanças Pessoais</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">Cronograma de Hoje</h3>
+                        <span id="home-weekday-badge" class="text-[11px] font-bold bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <div id="home-tasks-list" class="space-y-2"></div>
+                </div>
+                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">Hábitos & Refeições Pendentes</h3>
+                        <button onclick="switchModule('rotina')" class="text-xs font-bold text-purple-600 hover:underline">Abrir Rotina</button>
+                    </div>
+                    <div id="home-habits-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- MÓDULO 1: CENTRAL ENEM -->
+        <main id="module-enem" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <!-- Contagem Regressiva ENEM -->
+            <div class="bg-white border border-pink-100 rounded-2xl px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">⏳</span>
+                    <p id="enem-countdown-text" class="text-sm font-bold text-slate-700">Contagem regressiva para o ENEM...</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-400 font-semibold">Data:</span>
+                    <input type="date" id="enem-date-input" onchange="updateEnemDate(this.value)" class="rounded-lg border border-pink-200 px-2 py-1 text-xs outline-none">
+                </div>
+            </div>
+
+            <!-- ABA: CRONOGRAMA -->
+            <section id="section-cronograma" class="tab-section space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Cronograma Semanal</h2>
+                        <p class="text-sm text-slate-500 mt-1.5">Organize suas tarefas de Segunda a Domingo e marque as concluídas.</p>
+                    </div>
+                    <button onclick="openTaskModal()" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm self-start sm:self-auto transition-colors">
+                        + Nova Tarefa
+                    </button>
+                </div>
+                <div id="schedule-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- ABA: MATÉRIAS -->
+            <section id="section-materias" class="tab-section hidden space-y-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Matérias do ENEM</h2>
+                    <p class="text-sm text-slate-500 mt-1.5">Adicione assuntos nas 5 áreas e acompanhe seu progresso.</p>
+                </div>
+                <div id="subjects-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+            </section>
+
+            <!-- ABA: QUESTÕES -->
+            <section id="section-questoes" class="tab-section hidden space-y-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Controle de Questões</h2>
+                    <p class="text-sm text-slate-500 mt-1.5">Registre suas listas de exercícios e acompanhe sua taxa de acertos.</p>
+                </div>
+                <form onsubmit="handleQuestionSubmit(event)" class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Área do ENEM</label>
+                        <select id="q-area" required class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Feitas</label>
+                        <input type="number" id="q-total" min="1" required placeholder="Ex: 20" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Acertos</label>
+                        <input type="number" id="q-correct" min="0" required placeholder="Ex: 16" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full bg-purple-400 hover:bg-purple-500 text-white font-bold text-sm px-4 py-2 rounded-xl transition-colors">Salvar</button>
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-5">
+                        <input type="text" id="q-note" placeholder="Assunto / Observação (opcional)" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                    </div>
+                </form>
+                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <h3 class="font-bold text-slate-800">Histórico de Questões</h3>
+                    <div id="questions-history-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ABA: SIMULADOS -->
+            <section id="section-simulados" class="tab-section hidden space-y-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Simulados Completos</h2>
+                    <p class="text-sm text-slate-500 mt-1.5">Registre seus simulados (Dia 1 e Dia 2) com acertos, tempo gasto e nota estimada.</p>
+                </div>
+                <form onsubmit="handleSimuladoSubmit(event)" class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nome do Simulado</label>
+                            <input type="text" id="sim-name" required placeholder="Ex: SAS 1º Simulado" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Dia</label>
+                            <select id="sim-day" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                                <option value="Dia 1">Dia 1 (LC + CH + Red.)</option>
+                                <option value="Dia 2">Dia 2 (CN + MT)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Data</label>
+                            <input type="date" id="sim-date" required class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Acertos (de 90)</label>
+                            <input type="number" id="sim-hits" min="0" max="90" required placeholder="Ex: 68" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Tempo gasto</label>
+                            <input type="text" id="sim-time" placeholder="Ex: 4h40min" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nota Estimada</label>
+                            <input type="number" step="0.1" id="sim-score" placeholder="Ex: 720.5" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full bg-purple-400 hover:bg-purple-500 text-white font-bold text-sm px-4 py-2 rounded-xl transition-colors">Salvar Simulado</button>
+                        </div>
+                    </div>
+                </form>
+                <div id="simulados-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- ABA: CADERNO DE ERROS -->
+            <section id="section-erros" class="tab-section hidden space-y-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Caderno de Erros</h2>
+                    <p class="text-sm text-slate-500 mt-1.5">Revise seus erros para não repeti-los na prova.</p>
+                </div>
+                <form onsubmit="handleErrorSubmit(event)" class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <select id="err-area" required class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none"></select>
+                        <input type="text" id="err-topic" required placeholder="Assunto (ex: Estequiometria)" class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        <input type="text" id="err-origin" placeholder="Origem (ex: ENEM 2023)" class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        <select id="err-reason" required class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                            <option value="Falta de conteúdo/teoria">Falta de conteúdo/teoria</option>
+                            <option value="Erro de atenção/leitura">Erro de atenção/leitura</option>
+                            <option value="Erro de conta/fórmula">Erro de conta/fórmula</option>
+                            <option value="Falta de tempo">Falta de tempo</option>
+                            <option value="Dúvida entre duas alternativas">Dúvida entre duas alternativas</option>
+                        </select>
+                    </div>
+                    <textarea id="err-note" rows="2" required placeholder="O que eu aprendi / Como resolver..." class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="text-xs font-semibold text-purple-600 cursor-pointer bg-purple-50 hover:bg-purple-100 px-3 py-2 rounded-xl border border-purple-200">
+                            📎 Anexar print (opcional)
+                            <input type="file" accept="image/*" onchange="handleErrorImage(event)" class="hidden">
+                        </label>
+                        <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-sm px-5 py-2 rounded-xl transition-colors">Registrar Erro</button>
+                    </div>
+                </form>
+
+                <div class="flex flex-wrap gap-2">
+                    <select id="err-filter-area" onchange="renderErrors()" class="rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs outline-none"></select>
+                    <select id="err-filter-reason" onchange="renderErrors()" class="rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs outline-none">
+                        <option value="">Todos os motivos</option>
+                        <option value="Falta de conteúdo/teoria">Falta de conteúdo/teoria</option>
+                        <option value="Erro de atenção/leitura">Erro de atenção/leitura</option>
+                        <option value="Erro de conta/fórmula">Erro de conta/fórmula</option>
+                        <option value="Falta de tempo">Falta de tempo</option>
+                        <option value="Dúvida entre duas alternativas">Dúvida entre duas alternativas</option>
+                    </select>
+                    <input type="text" id="err-search" oninput="renderErrors()" placeholder="Buscar palavra-chave..." class="flex-1 min-w-[180px] rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs outline-none">
+                </div>
+                <div id="errors-list" class="space-y-3"></div>
+            </section>
+
+            <!-- ABA: REDAÇÕES -->
+            <section id="section-redacoes" class="tab-section hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Redações & Repertórios</h2>
+                        <p class="text-sm text-slate-500 mt-1.5">Portfólio de textos, notas por competência e repertórios coringa.</p>
+                    </div>
+                    <div class="flex gap-1.5 bg-white p-1 rounded-xl border border-pink-100 self-start">
+                        <button onclick="switchEssaySubtab('textos')" id="essay-sub-textos" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-400 text-white">Minhas Redações</button>
+                        <button onclick="switchEssaySubtab('repertorios')" id="essay-sub-repertorios" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Repertórios Coringa</button>
+                    </div>
+                </div>
+
+                <div id="essay-panel-textos" class="space-y-5">
+                    <form onsubmit="handleEssaySubmit(event)" class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="essay-theme" required placeholder="Tema da Redação" class="sm:col-span-2 rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                            <input type="date" id="essay-date" required class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 items-end">
+                            <div><label class="text-[10px] font-bold text-slate-500">C1</label><select id="essay-c1" onchange="updateEssayTotalPreview()" class="w-full rounded-xl border border-pink-200 px-2 py-1.5 text-xs"></select></div>
+                            <div><label class="text-[10px] font-bold text-slate-500">C2</label><select id="essay-c2" onchange="updateEssayTotalPreview()" class="w-full rounded-xl border border-pink-200 px-2 py-1.5 text-xs"></select></div>
+                            <div><label class="text-[10px] font-bold text-slate-500">C3</label><select id="essay-c3" onchange="updateEssayTotalPreview()" class="w-full rounded-xl border border-pink-200 px-2 py-1.5 text-xs"></select></div>
+                            <div><label class="text-[10px] font-bold text-slate-500">C4</label><select id="essay-c4" onchange="updateEssayTotalPreview()" class="w-full rounded-xl border border-pink-200 px-2 py-1.5 text-xs"></select></div>
+                            <div><label class="text-[10px] font-bold text-slate-500">C5</label><select id="essay-c5" onchange="updateEssayTotalPreview()" class="w-full rounded-xl border border-pink-200 px-2 py-1.5 text-xs"></select></div>
+                            <div class="bg-pink-400 text-white rounded-xl py-1.5 px-2 text-center font-extrabold text-sm" id="essay-total-preview">0</div>
+                        </div>
+                        <input type="text" id="essay-repertoires" placeholder="Repertórios utilizados (ex: Constituição de 1988, Zygmunt Bauman)" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        <textarea id="essay-feedback" rows="2" placeholder="Pontos a melhorar / Feedback do corretor..." class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none"></textarea>
+                        <details class="text-xs text-purple-600 font-semibold">
+                            <summary class="cursor-pointer">+ Texto completo (opcional)</summary>
+                            <textarea id="essay-fulltext" rows="4" placeholder="Cole ou digite sua redação..." class="w-full mt-2 rounded-xl border border-pink-200 px-3 py-2 text-sm font-normal text-slate-700 outline-none"></textarea>
+                        </details>
+                        <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-sm px-5 py-2 rounded-xl">Salvar Redação</button>
+                    </form>
+                    <div id="essays-list" class="space-y-3"></div>
+                </div>
+
+                <div id="essay-panel-repertorios" class="hidden space-y-5">
+                    <form onsubmit="handleRepertoireSubmit(event)" class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="rep-title" required placeholder="Título / Autor (ex: Hannah Arendt)" class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                            <select id="rep-axis" class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                                <option>Educação</option><option>Saúde</option><option>Meio Ambiente</option>
+                                <option>Tecnologia</option><option>Minorias/Direitos Humanos</option><option>Cultura</option>
+                            </select>
+                        </div>
+                        <textarea id="rep-quote" rows="2" required placeholder="Citação / referência e como aplicar..." class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none"></textarea>
+                        <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-sm px-5 py-2 rounded-xl">Adicionar Repertório</button>
+                    </form>
+                    <div id="repertoires-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </section>
+
+            <!-- ABA: EVOLUÇÃO -->
+            <section id="section-evolucao" class="tab-section hidden space-y-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Painel de Evolução</h2>
+                    <p class="text-sm text-slate-500 mt-1.5">Acompanhe sua ofensiva, acertos, erros pendentes e média nas redações.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase opacity-90">🔥 Ofensiva</p>
+                        <p id="evo-streak" class="text-3xl font-extrabold mt-1">0 dias</p>
+                    </div>
+                    <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase opacity-90">✅ Acertos em Questões</p>
+                        <p id="evo-accuracy" class="text-3xl font-extrabold mt-1">0%</p>
+                    </div>
+                    <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase opacity-90">🧩 Erros Pendentes</p>
+                        <p id="evo-pending-errors" class="text-3xl font-extrabold mt-1">0</p>
+                        <p id="evo-top-reason" class="text-[11px] opacity-90 mt-1">—</p>
+                    </div>
+                    <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase opacity-90">✍️ Menor Competência</p>
+                        <p id="evo-lowest-comp" class="text-2xl font-extrabold mt-1">—</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800">Progresso de Assuntos por Área</h3>
+                        <div id="evo-areas-progress" class="space-y-3"></div>
+                    </div>
+                    <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800">Evolução nas Redações</h3>
+                        <div id="evo-essays-chart" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- MÓDULO 2: ESTUDOS GERAIS -->
+        <main id="module-estudos" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Estudos Gerais</h2>
+                <p class="text-sm text-slate-500 mt-1.5">Cursos, livros, idiomas e projetos fora do ENEM.</p>
+            </div>
+            <form onsubmit="handleGeneralStudySubmit(event)" class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input type="text" id="gs-title" required placeholder="Nome (ex: Curso de Inglês)" class="sm:col-span-2 rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                <input type="number" id="gs-total" min="1" required placeholder="Total (aulas/páginas)" class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-sm px-4 py-2 rounded-xl">Adicionar</button>
+            </form>
+            <div id="general-studies-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </main>
+
+        <!-- MÓDULO 3: ROTINA & SAÚDE -->
+        <main id="module-rotina" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Rotina & Saúde</h2>
+                <p class="text-sm text-slate-500 mt-1.5">Hábitos diários, água & sono, treinos de academia e plano alimentar.</p>
+            </div>
+
+            <!-- Bloco Água & Sono -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">💧 Hidratação (Meta: 2,5L)</h3>
+                        <button onclick="resetWaterToday()" class="text-xs font-bold text-pink-500 hover:underline">Zerar</button>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <span id="water-total-label" class="text-2xl font-extrabold text-purple-600">0 ml</span>
+                        <span id="water-pct-label" class="text-xs font-bold text-slate-500">0%</span>
+                    </div>
+                    <div class="w-full bg-purple-100 rounded-full h-3 overflow-hidden">
+                        <div id="water-progress-bar" class="bg-purple-400 h-3 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="addWater(250)" class="flex-1 bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold text-xs py-2 rounded-xl transition-colors">+250 ml</button>
+                        <button onclick="addWater(500)" class="flex-1 bg-purple-400 hover:bg-purple-500 text-white font-bold text-xs py-2 rounded-xl transition-colors">+500 ml</button>
+                    </div>
+                </div>
+                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <h3 class="font-bold text-slate-800">😴 Registro de Sono</h3>
+                    <p class="text-xs text-slate-500">Quantas horas você dormiu na última noite?</p>
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.5" min="0" max="24" id="sleep-hours-input" placeholder="Ex: 7.5" class="flex-1 rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                        <button onclick="saveSleepHours()" class="bg-purple-400 hover:bg-purple-500 text-white font-bold text-xs px-4 py-2 rounded-xl transition-colors">Salvar</button>
+                    </div>
+                    <p id="sleep-status-label" class="text-xs font-semibold text-purple-600">Nenhum registro hoje.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Hábitos -->
+                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">✅ Hábitos Diários</h3>
+                        <button onclick="resetHabitsDay()" class="text-xs font-bold text-pink-500 hover:underline">Resetar dia</button>
+                    </div>
+                    <form onsubmit="handleHabitSubmit(event)" class="flex gap-2">
+                        <input type="text" id="habit-name" required placeholder="Novo hábito..." class="flex-1 rounded-xl border border-pink-200 px-3 py-1.5 text-xs outline-none">
+                        <button type="submit" class="bg-purple-400 text-white font-bold px-3 rounded-xl text-xs">+</button>
+                    </form>
+                    <div id="habits-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Academia -->
+                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <h3 class="font-bold text-slate-800">🏋️ Academia (Treinos)</h3>
+                    <form onsubmit="handleWorkoutSubmit(event)" class="flex gap-2">
+                        <input type="text" id="workout-name" required placeholder="Ex: Treino A - Peito" class="flex-1 rounded-xl border border-pink-200 px-3 py-1.5 text-xs outline-none">
+                        <button type="submit" class="bg-purple-400 text-white font-bold px-3 rounded-xl text-xs">+</button>
+                    </form>
+                    <div id="workouts-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Dieta -->
+                <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">🥗 Plano Alimentar</h3>
+                        <button onclick="resetMealsDay()" class="text-xs font-bold text-pink-500 hover:underline">Resetar checks</button>
+                    </div>
+                    <div id="meals-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- MÓDULO 4: FINANÇAS PESSOAIS -->
+        <main id="module-financas" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white bg-pink-400 inline-block px-4 py-1.5 rounded-2xl shadow-sm">Finanças Pessoais</h2>
+                    <p class="text-sm text-slate-500 mt-1.5">Controle suas entradas, gastos por categoria, recorrentes e metas no cofrinho.</p>
+                </div>
+                <div class="flex items-center gap-2 bg-white border border-pink-100 rounded-xl px-3 py-2 shadow-sm self-start">
+                    <span class="text-xs font-bold text-slate-500">Mês:</span>
+                    <select id="fin-month-filter" onchange="renderFinanceModule()" class="text-xs font-bold text-purple-600 outline-none bg-transparent">
+                        <option value="">Todos os meses</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase opacity-90">Total de Entradas</p>
+                    <p id="fin-total-income" class="text-2xl font-extrabold mt-1">R$ 0,00</p>
+                </div>
+                <div class="bg-pink-400 text-white rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase opacity-90">Total de Saídas</p>
+                    <p id="fin-total-expense" class="text-2xl font-extrabold mt-1">R$ 0,00</p>
+                </div>
+                <div class="bg-purple-500 text-white rounded-2xl p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase opacity-90">Saldo Atual</p>
+                    <p id="fin-balance" class="text-2xl font-extrabold mt-1">R$ 0,00</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleTransactionSubmit(event)" class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                <select id="fin-type" class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                    <option value="saida">Saída (-)</option>
+                    <option value="entrada">Entrada (+)</option>
+                </select>
+                <input type="text" id="fin-desc" required placeholder="Descrição" class="lg:col-span-2 rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                <input type="number" step="0.01" min="0.01" id="fin-amount" required placeholder="Valor (R$)" class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                <input type="date" id="fin-date" required class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                <select id="fin-category" class="rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                    <option>Alimentação</option><option>Transporte</option><option>Estudos/Livros</option>
+                    <option>Lazer</option><option>Contas Fixas</option><option>Outros</option>
+                </select>
+                <button type="submit" class="sm:col-span-2 lg:col-span-6 bg-purple-400 hover:bg-purple-500 text-white font-bold text-sm py-2 rounded-xl">Registrar Movimentação</button>
+            </form>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                    <h3 class="font-bold text-slate-800">Histórico de Movimentações</h3>
+                    <div id="fin-transactions-list" class="space-y-2"></div>
+                </div>
+                <div class="space-y-5">
+                    <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm">
+                        <h3 class="font-bold text-slate-800 mb-3">Gastos por Categoria</h3>
+                        <div id="fin-categories-summary" class="space-y-2.5"></div>
+                    </div>
+                    <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800">🔁 Gastos Recorrentes</h3>
+                        <form onsubmit="handleRecurringSubmit(event)" class="flex flex-col gap-2">
+                            <input type="text" id="rec-desc" required placeholder="Ex: Academia / Cursinho" class="rounded-xl border border-pink-200 px-3 py-1.5 text-xs outline-none">
+                            <div class="flex gap-2">
+                                <input type="number" step="0.01" min="0.01" id="rec-amount" required placeholder="Valor (R$)" class="flex-1 rounded-xl border border-pink-200 px-3 py-1.5 text-xs outline-none">
+                                <select id="rec-category" class="rounded-xl border border-pink-200 px-2 py-1.5 text-xs outline-none">
+                                    <option>Contas Fixas</option><option>Estudos/Livros</option><option>Alimentação</option>
+                                    <option>Transporte</option><option>Lazer</option><option>Outros</option>
+                                </select>
+                                <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold px-3 rounded-xl text-xs">+</button>
+                            </div>
+                        </form>
+                        <div id="fin-recurring-list" class="space-y-2"></div>
+                    </div>
+                    <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800">Cofrinho / Metas</h3>
+                        <form onsubmit="handleGoalSubmit(event)" class="flex flex-col gap-2">
+                            <input type="text" id="goal-name" required placeholder="Nome da meta (ex: Notebook)" class="rounded-xl border border-pink-200 px-3 py-1.5 text-xs outline-none">
+                            <div class="flex gap-2">
+                                <input type="number" step="0.01" min="1" id="goal-target" required placeholder="Meta (R$)" class="flex-1 rounded-xl border border-pink-200 px-3 py-1.5 text-xs outline-none">
+                                <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold px-3 rounded-xl text-xs">+</button>
+                            </div>
+                        </form>
+                        <div id="fin-goals-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Rodapé com Backup -->
+        <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 mt-auto">
+            <div class="border-t border-pink-100 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+                <p>Seus dados são salvos automaticamente neste navegador (LocalStorage).</p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button onclick="exportBackup()" class="bg-white border border-pink-200 hover:bg-pink-50 text-pink-600 font-bold px-3 py-1.5 rounded-xl transition-colors">⬇ Exportar Backup (.json)</button>
+                    <label class="bg-white border border-purple-200 hover:bg-purple-50 text-purple-600 font-bold px-3 py-1.5 rounded-xl cursor-pointer transition-colors">
+                        ⬆ Importar Backup
+                        <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                    </label>
+                    <button onclick="resetAllData()" class="bg-white border border-rose-200 hover:bg-rose-50 text-rose-500 font-bold px-3 py-1.5 rounded-xl transition-colors">Resetar tudo</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Barra de Navegação Inferior (Mobile) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-pink-100 z-30 flex justify-around py-2 shadow-lg">
+        <button onclick="switchModule('home')" id="nav-mob-home" class="flex flex-col items-center text-[10px] font-bold text-pink-500">
+            <span class="text-lg">🏠</span><span>Hoje</span>
+        </button>
+        <button onclick="switchModule('enem')" id="nav-mob-enem" class="flex flex-col items-center text-[10px] font-semibold text-slate-400">
+            <span class="text-lg">🎯</span><span>ENEM</span>
+        </button>
+        <button onclick="switchModule('estudos')" id="nav-mob-estudos" class="flex flex-col items-center text-[10px] font-semibold text-slate-400">
+            <span class="text-lg">📚</span><span>Estudos</span>
+        </button>
+        <button onclick="switchModule('rotina')" id="nav-mob-rotina" class="flex flex-col items-center text-[10px] font-semibold text-slate-400">
+            <span class="text-lg">💪</span><span>Rotina</span>
+        </button>
+        <button onclick="switchModule('financas')" id="nav-mob-financas" class="flex flex-col items-center text-[10px] font-semibold text-slate-400">
+            <span class="text-lg">💰</span><span>Finanças</span>
+        </button>
+    </nav>
+
+    <!-- Pomodoro Flutuante (Mobile) -->
+    <div id="pomo-mobile-fab" class="lg:hidden fixed bottom-16 right-3 z-40">
+        <button onclick="toggleMobilePomoCard()" class="bg-purple-500 hover:bg-purple-600 text-white rounded-full px-3.5 py-2 shadow-lg flex items-center gap-1.5 text-xs font-extrabold">
+            <span>⏱</span> <span id="pomo-display-mobile-fab">25:00</span>
+        </button>
+        <div id="pomo-mobile-card" class="hidden absolute bottom-12 right-0 w-52 bg-white border border-pink-200 rounded-2xl p-3 shadow-xl space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-pink-600 uppercase">Pomodoro</span>
+                <div class="flex gap-1">
+                    <button onclick="setPomodoroMode(25)" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-100 text-pink-600">25/5</button>
+                    <button onclick="setPomodoroMode(50)" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-100 text-pink-600">50/10</button>
+                </div>
+            </div>
+            <div id="pomo-display-mobile" class="text-center text-2xl font-extrabold text-purple-700">25:00</div>
+            <div class="flex gap-1.5">
+                <button onclick="togglePomodoro()" id="pomo-toggle-mobile" class="flex-1 bg-purple-400 text-white text-xs font-bold py-1.5 rounded-lg">Iniciar</button>
+                <button onclick="resetPomodoro()" class="px-2.5 bg-slate-100 text-slate-600 text-xs font-bold py-1.5 rounded-lg">↺</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nova Tarefa Cronograma -->
+    <div id="task-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-pink-100 shadow-xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-800">Nova Tarefa</h3>
+                <button onclick="closeTaskModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <form onsubmit="handleTaskSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Dia da Semana</label>
+                    <select id="task-day" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Área do ENEM</label>
+                    <select id="task-area" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Assunto / Tarefa</label>
+                    <input type="text" id="task-topic" required placeholder="Ex: Funções Quadráticas" class="w-full rounded-xl border border-pink-200 px-3 py-2 text-sm outline-none">
+                </div>
+                <button type="submit" class="w-full bg-purple-400 hover:bg-purple-500 text-white font-bold text-sm py-2.5 rounded-xl">Adicionar ao Cronograma</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="hidden fixed top-4 right-4 z-50 bg-purple-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'meu_painel_pessoal_v1';
+        const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+        const ENEM_AREAS = [
+            { id: 'linguagens', name: 'Linguagens', color: 'bg-pink-100 text-pink-700' },
+            { id: 'humanas', name: 'Ciências Humanas', color: 'bg-purple-100 text-purple-700' },
+            { id: 'natureza', name: 'Ciências da Natureza', color: 'bg-fuchsia-100 text-fuchsia-700' },
+            { id: 'matematica', name: 'Matemática', color: 'bg-rose-100 text-rose-700' },
+            { id: 'redacao', name: 'Redação', color: 'bg-violet-100 text-violet-700' }
+        ];
+        const FINANCE_CATEGORIES = ['Alimentação', 'Transporte', 'Estudos/Livros', 'Lazer', 'Contas Fixas', 'Outros'];
+
+        const defaultData = {
+            tasks: [],
+            subjects: ENEM_AREAS.reduce((acc, a) => { acc[a.id] = []; return acc; }, {}),
+            questions: [],
+            simulados: [],
+            errors: [],
+            essays: [],
+            repertoires: [],
+            generalStudies: [],
+            habits: [
+                { id: 1, name: 'Beber 2,5L de água', done: false },
+                { id: 2, name: 'Dormir 7h+', done: false }
+            ],
+            waterMl: 0,
+            sleepHours: '',
+            workouts: [],
+            meals: [
+                { id: 'cafe', name: 'Café da Manhã', menu: '', done: false },
+                { id: 'almoco', name: 'Almoço', menu: '', done: false },
+                { id: 'lanche', name: 'Lanche', menu: '', done: false },
+                { id: 'jantar', name: 'Jantar', menu: '', done: false }
+            ],
+            transactions: [],
+            recurringExpenses: [],
+            goals: [],
+            studyDates: [],
+            enemDate: '2027-11-07',
+            darkMode: false
+        };
+
+        let appData = loadData();
+        let currentModule = 'home';
+        let currentTab = 'cronograma';
+        let tempErrorImage = null;
+        let pomoSecondsLeft = 25 * 60;
+        let pomoDuration = 25;
+        let pomoRunning = false;
+        let pomoInterval = null;
+        let toastTimer = null;
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultData));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...JSON.parse(JSON.stringify(defaultData)),
+                    ...parsed,
+                    subjects: parsed.subjects || defaultData.subjects,
+                    meals: Array.isArray(parsed.meals) && parsed.meals.length ? parsed.meals : defaultData.meals
+                };
+            } catch {
+                return JSON.parse(JSON.stringify(defaultData));
+            }
+        }
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+        function formatCurrency(val) {
+            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        function getArea(id) {
+            return ENEM_AREAS.find(a => a.id === id) || ENEM_AREAS[0];
+        }
+        function showToast(msg, icon = '✨') {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function registerStudyDay() {
+            const today = getTodayStr();
+            if (!appData.studyDates.includes(today)) appData.studyDates.push(today);
+            updateMobileStreakBadge();
+        }
+        function calculateStreak() {
+            const set = new Set(appData.studyDates || []);
+            let streak = 0;
+            const d = new Date();
+            while (true) {
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                if (set.has(key)) { streak++; d.setDate(d.getDate() - 1); }
+                else if (streak === 0) { d.setDate(d.getDate() - 1); if (!set.has(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)) break; }
+                else break;
+            }
+            return streak;
+        }
+        function updateMobileStreakBadge() {
+            const s = calculateStreak();
+            const m = document.getElementById('mobile-streak-count');
+            const d = document.getElementById('desk-streak-count');
+            if (m) m.textContent = s;
+            if (d) d.textContent = s;
+        }
+
+        // Navegação Módulos
+        function switchModule(mod) {
+            currentModule = mod;
+            ['home', 'enem', 'estudos', 'rotina', 'financas'].forEach(m => {
+                document.getElementById(`module-${m}`)?.classList.toggle('hidden', m !== mod);
+                const db = document.getElementById(`nav-desk-${m}`);
+                const mb = document.getElementById(`nav-mob-${m}`);
+                if (db) {
+                    db.className = m === mod
+                        ? 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all bg-pink-400 text-white shadow-sm'
+                        : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-pink-50';
+                }
+                if (mb) {
+                    mb.className = m === mod
+                        ? 'flex flex-col items-center text-[10px] font-bold text-pink-500'
+                        : 'flex flex-col items-center text-[10px] font-semibold text-slate-400';
+                }
+            });
+            document.getElementById('enem-subtabs-bar')?.classList.toggle('lg:flex', mod === 'enem');
+            document.getElementById('enem-subtabs-mobile')?.classList.toggle('hidden', mod !== 'enem');
+
+            if (mod === 'home') renderHome();
+            if (mod === 'enem') switchTab(currentTab);
+            if (mod === 'estudos') renderGeneralStudies();
+            if (mod === 'rotina') renderRoutine();
+            if (mod === 'financas') renderFinanceModule();
+        }
+
+        // Sub-abas ENEM
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${tab}`)?.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                const active = b.id === `tab-${tab}`;
+                b.className = active
+                    ? 'tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-purple-400 text-white shadow-sm'
+                    : 'tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-pink-50';
+            });
+            document.querySelectorAll('.tab-btn-m').forEach(b => {
+                const active = b.dataset.tab === tab;
+                b.className = active
+                    ? 'tab-btn-m px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-purple-400 text-white'
+                    : 'tab-btn-m px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600 bg-slate-50';
+            });
+
+            if (tab === 'cronograma') renderSchedule();
+            if (tab === 'materias') renderSubjects();
+            if (tab === 'questoes') renderQuestions();
+            if (tab === 'simulados') renderSimulados();
+            if (tab === 'erros') renderErrors();
+            if (tab === 'redacoes') { renderEssays(); renderRepertoires(); }
+            if (tab === 'evolucao') renderEvolution();
+        }
+
+        function populateSelects() {
+            const areaOpts = ENEM_AREAS.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            ['q-area', 'err-area', 'task-area'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = areaOpts;
+            });
+            const errFilter = document.getElementById('err-filter-area');
+            if (errFilter) errFilter.innerHTML = `<option value="">Todas as áreas</option>` + areaOpts;
+
+            const dayEl = document.getElementById('task-day');
+            if (dayEl) dayEl.innerHTML = DAYS.map(d => `<option value="${d}">${d}</option>`).join('');
+
+            const scoreOpts = [0, 40, 80, 120, 160, 200].map(v => `<option value="${v}">${v}</option>`).join('');
+            ['c1','c2','c3','c4','c5'].forEach(c => {
+                const el = document.getElementById(`essay-${c}`);
+                if (el) { el.innerHTML = scoreOpts; el.value = '160'; }
+            });
+
+            const today = getTodayStr();
+            ['essay-date', 'fin-date', 'sim-date'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = today;
+            });
+            updateEssayTotalPreview();
+        }
+
+        // VISÃO DO DIA
+        function getTodayWeekdayName() {
+            return ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][new Date().getDay()];
+        }
+        function renderHome() {
+            const todayName = getTodayWeekdayName();
+            document.getElementById('home-weekday-badge').textContent = todayName;
+            document.getElementById('home-date-label').textContent = `Hoje é ${todayName}, ${new Date().toLocaleDateString('pt-BR')}.`;
+
+            const todayTasks = appData.tasks.filter(t => t.day === todayName);
+            const pendingTasks = todayTasks.filter(t => !t.done);
+            document.getElementById('home-tasks-count').textContent = pendingTasks.length;
+            document.getElementById('home-tasks-sub').textContent = `${todayTasks.length - pendingTasks.length} concluída(s) hoje`;
+            document.getElementById('home-water-val').textContent = `${appData.waterMl || 0} ml`;
+            document.getElementById('home-sleep-val').textContent = appData.sleepHours ? `Sono: ${appData.sleepHours}h` : 'Sono: não registrado';
+            document.getElementById('home-errors-count').textContent = appData.errors.filter(e => !e.reviewed).length;
+
+            const income = appData.transactions.filter(t => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const expense = appData.transactions.filter(t => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+            document.getElementById('home-balance-val').textContent = formatCurrency(income - expense);
+
+            document.getElementById('home-tasks-list').innerHTML = todayTasks.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-4">Nenhuma tarefa agendada para ${todayName}.</p>`
+                : todayTasks.map(t => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
+                        <span class="text-xs font-semibold ${t.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.topic)}</span>
+                        <button onclick="toggleTask(${t.id}); renderHome();" class="text-[10px] font-bold px-2.5 py-1 rounded-lg ${t.done ? 'bg-purple-400 text-white' : 'bg-purple-100 text-purple-700'}">${t.done ? '✓' : 'Concluir'}</button>
+                    </div>
+                `).join('');
+
+            const pendingHabits = appData.habits.filter(h => !h.done);
+            const pendingMeals = appData.meals.filter(m => !m.done);
+            document.getElementById('home-habits-list').innerHTML = (!pendingHabits.length && !pendingMeals.length)
+                ? `<p class="text-xs text-emerald-600 font-bold text-center py-4">Tudo em dia! Parabéns! 🎉</p>`
+                : [
+                    ...pendingHabits.map(h => `<div class="p-2 rounded-xl bg-pink-50/50 text-xs font-medium text-slate-700">☐ Hábito: ${escapeHtml(h.name)}</div>`),
+                    ...pendingMeals.map(m => `<div class="p-2 rounded-xl bg-purple-50/50 text-xs font-medium text-slate-700">🍽 ${escapeHtml(m.name)}${m.menu ? `: ${escapeHtml(m.menu)}` : ''}</div>`)
+                ].join('');
+        }
+
+        // CRONOGRAMA
+        function renderSchedule() {
+            const grid = document.getElementById('schedule-grid');
+            grid.innerHTML = DAYS.map(day => {
+                const tasks = appData.tasks.filter(t => t.day === day);
+                return `
+                    <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+                        <div class="flex items-center justify-between border-b border-pink-50 pb-2">
+                            <h3 class="font-bold text-slate-800 text-sm">${day}</h3>
+                            <span class="text-[10px] font-bold bg-pink-100 text-pink-600 px-2 py-0.5 rounded-full">${tasks.length}</span>
+                        </div>
+                        <div class="space-y-2 flex-1">
+                            ${tasks.length ? tasks.map(t => {
+                                const area = getArea(t.area);
+                                return `
+                                    <div class="p-2.5 rounded-xl bg-slate-50 space-y-1.5">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${area.color}">${area.name}</span>
+                                            <button onclick="deleteTask(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                                        </div>
+                                        <p class="text-xs font-semibold ${t.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.topic)}</p>
+                                        <button onclick="toggleTask(${t.id})" class="w-full text-[11px] font-bold py-1.5 rounded-lg transition-colors ${t.done ? 'bg-purple-400 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200'}">
+                                            ${t.done ? '✓ Concluído' : 'Concluir'}
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('') : `<p class="text-[11px] text-slate-400 text-center py-4">Sem tarefas</p>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function openTaskModal() { document.getElementById('task-modal').classList.remove('hidden'); }
+        function closeTaskModal() { document.getElementById('task-modal').classList.add('hidden'); }
+        function handleTaskSubmit(e) {
+            e.preventDefault();
+            appData.tasks.push({
+                id: Date.now(),
+                day: document.getElementById('task-day').value,
+                area: document.getElementById('task-area').value,
+                topic: document.getElementById('task-topic').value.trim(),
+                done: false
+            });
+            saveData();
+            e.target.reset();
+            closeTaskModal();
+            renderSchedule();
+            showToast('Tarefa adicionada!');
+        }
+        function toggleTask(id) {
+            const t = appData.tasks.find(x => x.id === id);
+            if (t) {
+                t.done = !t.done;
+                if (t.done) registerStudyDay();
+                saveData();
+                renderSchedule();
+            }
+        }
+        function deleteTask(id) {
+            appData.tasks = appData.tasks.filter(x => x.id !== id);
+            saveData();
+            renderSchedule();
+        }
+
+        // MATÉRIAS
+        function renderSubjects() {
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = ENEM_AREAS.map(a => {
+                const list = appData.subjects[a.id] || [];
+                const doneCount = list.filter(s => s.done).length;
+                const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+                return `
+                    <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800">${a.name}</h3>
+                            <span class="text-xs font-extrabold text-purple-600">${pct}%</span>
+                        </div>
+                        <div class="w-full bg-purple-100 rounded-full h-2.5 overflow-hidden">
+                            <div class="bg-purple-400 h-2.5 rounded-full transition-all" style="width:${pct}%"></div>
+                        </div>
+                        <form onsubmit="addSubject(event, '${a.id}')" class="flex gap-2">
+                            <input type="text" id="subj-input-${a.id}" required placeholder="Novo assunto..." class="flex-1 rounded-xl border border-pink-200 px-3 py-1.5 text-xs outline-none">
+                            <button type="submit" class="bg-purple-400 hover:bg-purple-500 text-white font-bold px-3 rounded-xl text-xs">+</button>
+                        </form>
+                        <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                            ${list.length ? list.map(s => `
+                                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50">
+                                    <label class="flex items-center gap-2 cursor-pointer flex-1">
+                                        <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubject('${a.id}', ${s.id})" class="accent-purple-500 rounded">
+                                        <span class="text-xs font-medium ${s.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(s.name)}</span>
+                                    </label>
+                                    <button onclick="deleteSubject('${a.id}', ${s.id})" class="text-slate-300 hover:text-rose-500 text-xs px-1">✕</button>
+                                </div>
+                            `).join('') : `<p class="text-[11px] text-slate-400 text-center py-2">Nenhum assunto cadastrado.</p>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function addSubject(e, areaId) {
+            e.preventDefault();
+            const inp = document.getElementById(`subj-input-${areaId}`);
+            if (!appData.subjects[areaId]) appData.subjects[areaId] = [];
+            appData.subjects[areaId].push({ id: Date.now(), name: inp.value.trim(), done: false });
+            inp.value = '';
+            saveData();
+            renderSubjects();
+        }
+        function toggleSubject(areaId, id) {
+            const s = (appData.subjects[areaId] || []).find(x => x.id === id);
+            if (s) { s.done = !s.done; if (s.done) registerStudyDay(); saveData(); renderSubjects(); }
+        }
+        function deleteSubject(areaId, id) {
+            appData.subjects[areaId] = (appData.subjects[areaId] || []).filter(x => x.id !== id);
+            saveData();
+            renderSubjects();
+        }
+
+        // QUESTÕES
+        function handleQuestionSubmit(e) {
+            e.preventDefault();
+            const total = parseInt(document.getElementById('q-total').value, 10);
+            const correct = Math.min(total, parseInt(document.getElementById('q-correct').value, 10));
+            appData.questions.unshift({
+                id: Date.now(),
+                area: document.getElementById('q-area').value,
+                total, correct,
+                note: document.getElementById('q-note').value.trim(),
+                date: new Date().toLocaleDateString('pt-BR')
+            });
+            registerStudyDay();
+            saveData();
+            e.target.reset();
+            renderQuestions();
+            showToast('Questões salvas!');
+        }
+        function renderQuestions() {
+            const list = document.getElementById('questions-history-list');
+            if (!appData.questions.length) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum registro de questões ainda.</p>`;
+                return;
+            }
+            list.innerHTML = appData.questions.map(q => {
+                const area = getArea(q.area);
+                const pct = Math.round((q.correct / q.total) * 100);
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${area.color}">${area.name}</span>
+                                <span class="text-[11px] text-slate-400">${q.date}</span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-800 mt-1">${q.correct}/${q.total} acertos (${pct}%)${q.note ? ` — ${escapeHtml(q.note)}` : ''}</p>
+                        </div>
+                        <button onclick="deleteQuestion(${q.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+        function deleteQuestion(id) {
+            appData.questions = appData.questions.filter(q => q.id !== id);
+            saveData();
+            renderQuestions();
+        }
+
+        // SIMULADOS
+        function handleSimuladoSubmit(e) {
+            e.preventDefault();
+            if (!Array.isArray(appData.simulados)) appData.simulados = [];
+            appData.simulados.unshift({
+                id: Date.now(),
+                name: document.getElementById('sim-name').value.trim(),
+                day: document.getElementById('sim-day').value,
+                date: document.getElementById('sim-date').value,
+                hits: parseInt(document.getElementById('sim-hits').value, 10),
+                time: document.getElementById('sim-time').value.trim(),
+                score: document.getElementById('sim-score').value ? parseFloat(document.getElementById('sim-score').value) : null
+            });
+            registerStudyDay();
+            saveData();
+            e.target.reset();
+            document.getElementById('sim-date').value = getTodayStr();
+            renderSimulados();
+            showToast('Simulado registrado!');
+        }
+        function renderSimulados() {
+            const list = document.getElementById('simulados-list');
+            const sims = appData.simulados || [];
+            if (!sims.length) {
+                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-8 md:col-span-2">Nenhum simulado registrado ainda.</p>`;
+                return;
+            }
+            list.innerHTML = sims.map(s => {
+                const pct = Math.round((s.hits / 90) * 100);
+                return `
+                    <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-sm space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">${escapeHtml(s.day)}</span>
+                                <h4 class="font-bold text-sm text-slate-800 mt-1">${escapeHtml(s.name)}</h4>
+                                <span class="text-[11px] text-slate-400">${s.date}${s.time ? ` • ${escapeHtml(s.time)}` : ''}</span>
+                            </div>
+                            <button onclick="deleteSimulado(${s.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-purple-600">${s.hits}/90 acertos (${pct}%)</span>
+                            ${s.score ? `<span class="bg-pink-400 text-white px-2 py-0.5 rounded-lg">~${s.score} pts</span>` : ''}
+                        </div>
+                        <div class="w-full bg-purple-100 rounded-full h-2 overflow-hidden">
+                            <div class="bg-purple-400 h-2 rounded-full" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function deleteSimulado(id) {
+            appData.simulados = (appData.simulados || []).filter(s => s.id !== id);
+            saveData();
+            renderSimulados();
+        }
+
+        // CADERNO DE ERROS
+        function handleErrorImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => { tempErrorImage = ev.target.result; showToast('Imagem anexada!'); };
+            reader.readAsDataURL(file);
+        }
+        function handleErrorSubmit(e) {
+            e.preventDefault();
+            appData.errors.unshift({
+                id: Date.now(),
+                area: document.getElementById('err-area').value,
+                topic: document.getElementById('err-topic').value.trim(),
+                origin: document.getElementById('err-origin').value.trim(),
+                reason: document.getElementById('err-reason').value,
+                note: document.getElementById('err-note').value.trim(),
+                image: tempErrorImage,
+                reviewed: false,
+                lastReview: null
+            });
+            tempErrorImage = null;
+            saveData();
+            e.target.reset();
+            renderErrors();
+            showToast('Erro salvo no caderno!');
+        }
+        function renderErrors() {
+            const fa = document.getElementById('err-filter-area')?.value || '';
+            const fr = document.getElementById('err-filter-reason')?.value || '';
+            const q = (document.getElementById('err-search')?.value || '').toLowerCase();
+            const filtered = appData.errors.filter(e =>
+                (!fa || e.area === fa) &&
+                (!fr || e.reason === fr) &&
+                (!q || e.topic.toLowerCase().includes(q) || e.note.toLowerCase().includes(q))
+            );
+            const list = document.getElementById('errors-list');
+            if (!filtered.length) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-8 bg-white rounded-2xl border border-pink-100">Nenhum erro encontrado.</p>`;
+                return;
+            }
+            list.innerHTML = filtered.map(err => {
+                const area = getArea(err.area);
+                return `
+                    <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-sm space-y-2">
+                        <div class="flex items-start justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${area.color}">${area.name}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${err.reviewed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                    ${err.reviewed ? 'Dominado / Revisado' : 'Pendente de Revisão'}
+                                </span>
+                                <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(err.reason)}</span>
+                            </div>
+                            <button onclick="deleteError(${err.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-800">${escapeHtml(err.topic)} ${err.origin ? `<span class="text-xs font-normal text-slate-400">• ${escapeHtml(err.origin)}</span>` : ''}</h4>
+                        <p class="text-xs text-slate-600 whitespace-pre-line">${escapeHtml(err.note)}</p>
+                        ${err.image ? `<img src="${err.image}" class="max-h-48 rounded-xl border border-pink-100 mt-2">` : ''}
+                        <div class="flex items-center justify-between pt-2 border-t border-pink-50">
+                            <span class="text-[10px] text-slate-400">${err.lastReview ? `Revisado em: ${err.lastReview}` : 'Ainda não revisado'}</span>
+                            <button onclick="toggleErrorReview(${err.id})" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-purple-400 hover:bg-purple-500 text-white">
+                                ${err.reviewed ? 'Voltar p/ Pendente' : 'Marcar como Revisado'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function toggleErrorReview(id) {
+            const e = appData.errors.find(x => x.id === id);
+            if (e) {
+                e.reviewed = !e.reviewed;
+                if (e.reviewed) { e.lastReview = new Date().toLocaleDateString('pt-BR'); registerStudyDay(); }
+                saveData();
+                renderErrors();
+            }
+        }
+        function deleteError(id) {
+            appData.errors = appData.errors.filter(x => x.id !== id);
+            saveData();
+            renderErrors();
+        }
+
+        // REDAÇÕES
+        function switchEssaySubtab(sub) {
+            document.getElementById('essay-panel-textos').classList.toggle('hidden', sub !== 'textos');
+            document.getElementById('essay-panel-repertorios').classList.toggle('hidden', sub !== 'repertorios');
+            document.getElementById('essay-sub-textos').className = sub === 'textos' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-400 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600';
+            document.getElementById('essay-sub-repertorios').className = sub === 'repertorios' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-400 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600';
+        }
+        function updateEssayTotalPreview() {
+            const sum = ['c1','c2','c3','c4','c5'].reduce((s, c) => s + parseInt(document.getElementById(`essay-${c}`)?.value || 0, 10), 0);
+            const el = document.getElementById('essay-total-preview');
+            if (el) el.textContent = sum;
+        }
+        function handleEssaySubmit(e) {
+            e.preventDefault();
+            const c = {
+                c1: parseInt(document.getElementById('essay-c1').value, 10),
+                c2: parseInt(document.getElementById('essay-c2').value, 10),
+                c3: parseInt(document.getElementById('essay-c3').value, 10),
+                c4: parseInt(document.getElementById('essay-c4').value, 10),
+                c5: parseInt(document.getElementById('essay-c5').value, 10)
+            };
+            appData.essays.unshift({
+                id: Date.now(),
+                theme: document.getElementById('essay-theme').value.trim(),
+                date: document.getElementById('essay-date').value,
+                ...c,
+                total: c.c1 + c.c2 + c.c3 + c.c4 + c.c5,
+                repertoires: document.getElementById('essay-repertoires').value.trim(),
+                feedback: document.getElementById('essay-feedback').value.trim(),
+                fulltext: document.getElementById('essay-fulltext').value.trim()
+            });
+            registerStudyDay();
+            saveData();
+            e.target.reset();
+            populateSelects();
+            renderEssays();
+            showToast('Redação salva!');
+        }
+        function renderEssays() {
+            const list = document.getElementById('essays-list');
+            if (!appData.essays.length) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-8 bg-white rounded-2xl border border-pink-100">Nenhuma redação cadastrada.</p>`;
+                return;
+            }
+            list.innerHTML = appData.essays.map(es => `
+                <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-sm space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-800">${escapeHtml(es.theme)}</h4>
+                            <span class="text-[11px] text-slate-400">${es.date}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-pink-400 text-white font-extrabold text-sm px-3 py-1 rounded-xl">${es.total}</span>
+                            <button onclick="deleteEssay(${es.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] font-bold text-purple-600">C1: ${es.c1} | C2: ${es.c2} | C3: ${es.c3} | C4: ${es.c4} | C5: ${es.c5}</p>
+                    ${es.repertoires ? `<p class="text-xs text-slate-600"><b>Repertórios:</b> ${escapeHtml(es.repertoires)}</p>` : ''}
+                    ${es.feedback ? `<p class="text-xs text-slate-600"><b>Feedback:</b> ${escapeHtml(es.feedback)}</p>` : ''}
+                </div>
+            `).join('');
+        }
+        function deleteEssay(id) { appData.essays = appData.essays.filter(e => e.id !== id); saveData(); renderEssays(); }
+
+        function handleRepertoireSubmit(e) {
+            e.preventDefault();
+            appData.repertoires.unshift({
+                id: Date.now(),
+                title: document.getElementById('rep-title').value.trim(),
+                axis: document.getElementById('rep-axis').value,
+                quote: document.getElementById('rep-quote').value.trim()
+            });
+            saveData();
+            e.target.reset();
+            renderRepertoires();
+            showToast('Repertório salvo!');
+        }
+        function renderRepertoires() {
+            const list = document.getElementById('repertoires-list');
+            if (!appData.repertoires.length) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 md:col-span-2">Nenhum repertório salvo.</p>`;
+                return;
+            }
+            list.innerHTML = appData.repertoires.map(r => `
+                <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-sm space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">${escapeHtml(r.axis)}</span>
+                        <button onclick="deleteRepertoire(${r.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-800">${escapeHtml(r.title)}</h4>
+                    <p class="text-xs text-slate-600">${escapeHtml(r.quote)}</p>
+                </div>
+            `).join('');
+        }
+        function deleteRepertoire(id) { appData.repertoires = appData.repertoires.filter(r => r.id !== id); saveData(); renderRepertoires(); }
+
+        // EVOLUÇÃO
+        function renderEvolution() {
+            document.getElementById('evo-streak').textContent = `${calculateStreak()} dias`;
+            const totalQ = appData.questions.reduce((s, q) => s + q.total, 0);
+            const hitsQ = appData.questions.reduce((s, q) => s + q.correct, 0);
+            document.getElementById('evo-accuracy').textContent = totalQ ? `${Math.round((hitsQ / totalQ) * 100)}%` : '0%';
+
+            const pending = appData.errors.filter(e => !e.reviewed).length;
+            document.getElementById('evo-pending-errors').textContent = pending;
+            const counts = {};
+            appData.errors.forEach(e => { counts[e.reason] = (counts[e.reason] || 0) + 1; });
+            const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('evo-top-reason').textContent = top ? `Principal: ${top[0]}` : 'Sem erros ainda';
+
+            if (appData.essays.length) {
+                const avgs = ['c1','c2','c3','c4','c5'].map(c => ({
+                    name: c.toUpperCase(),
+                    avg: Math.round(appData.essays.reduce((s, e) => s + e[c], 0) / appData.essays.length)
+                })).sort((a, b) => a.avg - b.avg);
+                document.getElementById('evo-lowest-comp').textContent = `${avgs[0].name} (${avgs[0].avg})`;
+            } else {
+                document.getElementById('evo-lowest-comp').textContent = '—';
+            }
+
+            document.getElementById('evo-areas-progress').innerHTML = ENEM_AREAS.map(a => {
+                const list = appData.subjects[a.id] || [];
+                const pct = list.length ? Math.round((list.filter(s => s.done).length / list.length) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1"><span>${a.name}</span><span class="text-purple-600">${pct}%</span></div>
+                        <div class="w-full bg-purple-100 rounded-full h-2.5 overflow-hidden"><div class="bg-purple-400 h-2.5 rounded-full" style="width:${pct}%"></div></div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('evo-essays-chart').innerHTML = appData.essays.length
+                ? appData.essays.slice(0, 6).map(e => `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1"><span class="truncate pr-2">${escapeHtml(e.theme)}</span><span class="text-pink-500">${e.total}</span></div>
+                        <div class="w-full bg-pink-100 rounded-full h-2.5 overflow-hidden"><div class="bg-pink-400 h-2.5 rounded-full" style="width:${e.total / 10}%"></div></div>
+                    </div>
+                `).join('')
+                : `<p class="text-xs text-slate-400 text-center py-4">Registre redações para ver sua evolução.</p>`;
+        }
+
+        // ESTUDOS GERAIS
+        function handleGeneralStudySubmit(e) {
+            e.preventDefault();
+            appData.generalStudies.unshift({
+                id: Date.now(),
+                title: document.getElementById('gs-title').value.trim(),
+                total: parseInt(document.getElementById('gs-total').value, 10),
+                done: 0,
+                notes: ''
+            });
+            saveData();
+            e.target.reset();
+            renderGeneralStudies();
+        }
+        function renderGeneralStudies() {
+            const list = document.getElementById('general-studies-list');
+            if (!appData.generalStudies.length) {
+                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-8 md:col-span-2">Nenhum curso ou livro cadastrado ainda.</p>`;
+                return;
+            }
+            list.innerHTML = appData.generalStudies.map(g => {
+                const pct = Math.min(100, Math.round((g.done / g.total) * 100));
+                return `
+                    <div class="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800">${escapeHtml(g.title)}</h3>
+                            <button onclick="deleteGeneralStudy(${g.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-purple-600">${g.done}/${g.total} (${pct}%)</span>
+                            <div class="flex gap-1.5">
+                                <button onclick="stepGeneralStudy(${g.id}, -1)" class="px-2 py-0.5 rounded bg-slate-100">-</button>
+                                <button onclick="stepGeneralStudy(${g.id}, 1)" class="px-2 py-0.5 rounded bg-purple-400 text-white">+1</button>
+                            </div>
+                        </div>
+                        <div class="w-full bg-purple-100 rounded-full h-2.5 overflow-hidden"><div class="bg-purple-400 h-2.5 rounded-full" style="width:${pct}%"></div></div>
+                        <textarea onchange="updateGeneralStudyNotes(${g.id}, this.value)" rows="2" placeholder="Anotações e resumos..." class="w-full rounded-xl border border-pink-200 px-3 py-2 text-xs outline-none">${escapeHtml(g.notes || '')}</textarea>
+                    </div>
+                `;
+            }).join('');
+        }
+        function stepGeneralStudy(id, delta) {
+            const g = appData.generalStudies.find(x => x.id === id);
+            if (g) { g.done = Math.max(0, Math.min(g.total, g.done + delta)); saveData(); renderGeneralStudies(); }
+        }
+        function updateGeneralStudyNotes(id, val) {
+            const g = appData.generalStudies.find(x => x.id === id);
+            if (g) { g.notes = val; saveData(); }
+        }
+        function deleteGeneralStudy(id) { appData.generalStudies = appData.generalStudies.filter(x => x.id !== id); saveData(); renderGeneralStudies(); }
+
+        // ROTINA & SAÚDE
+        function renderRoutine() {
+            const waterMl = Number(appData.waterMl || 0);
+            const waterPct = Math.min(100, Math.round((waterMl / 2500) * 100));
+            document.getElementById('water-total-label').textContent = `${waterMl} ml`;
+            document.getElementById('water-pct-label').textContent = `${waterPct}%`;
+            document.getElementById('water-progress-bar').style.width = `${waterPct}%`;
+            if (appData.sleepHours) document.getElementById('sleep-hours-input').value = appData.sleepHours;
+            document.getElementById('sleep-status-label').textContent = appData.sleepHours ? `Último registro: ${appData.sleepHours}h dormidas.` : 'Nenhum registro hoje.';
+
+            document.getElementById('habits-list').innerHTML = appData.habits.map(h => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50">
+                    <label class="flex items-center gap-2 cursor-pointer flex-1">
+                        <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit(${h.id})" class="accent-purple-500">
+                        <span class="text-xs font-medium ${h.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(h.name)}</span>
+                    </label>
+                    <button onclick="deleteHabit(${h.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                </div>
+            `).join('');
+
+            document.getElementById('workouts-list').innerHTML = appData.workouts.map(w => `
+                <div class="p-3 rounded-xl bg-slate-50 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-800">${escapeHtml(w.name)}</span>
+                        <button onclick="deleteWorkout(${w.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                    </div>
+                    <button onclick="toggleWorkoutDone(${w.id})" class="w-full text-[11px] font-bold py-1.5 rounded-lg ${w.doneToday ? 'bg-purple-400 text-white' : 'bg-purple-100 text-purple-700'}">
+                        ${w.doneToday ? '✓ Treino Concluído Hoje' : 'Marcar Treino Concluído Hoje'}
+                    </button>
+                </div>
+            `).join('');
+
+            document.getElementById('meals-list').innerHTML = appData.meals.map(m => `
+                <div class="p-2.5 rounded-xl bg-slate-50 space-y-1.5">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMeal('${m.id}')" class="accent-purple-500">
+                        <span class="text-xs font-bold text-slate-700">${escapeHtml(m.name)}</span>
+                    </label>
+                    <input type="text" value="${escapeHtml(m.menu)}" onchange="updateMealMenu('${m.id}', this.value)" placeholder="O que comer..." class="w-full rounded-lg border border-pink-200 px-2.5 py-1 text-xs outline-none">
+                </div>
+            `).join('');
+        }
+        function handleHabitSubmit(e) { e.preventDefault(); const inp = document.getElementById('habit-name'); appData.habits.push({ id: Date.now(), name: inp.value.trim(), done: false }); inp.value = ''; saveData(); renderRoutine(); }
+        function toggleHabit(id) { const h = appData.habits.find(x => x.id === id); if (h) { h.done = !h.done; saveData(); renderRoutine(); } }
+        function deleteHabit(id) { appData.habits = appData.habits.filter(x => x.id !== id); saveData(); renderRoutine(); }
+        function resetHabitsDay() { appData.habits.forEach(h => h.done = false); saveData(); renderRoutine(); }
+        function handleWorkoutSubmit(e) { e.preventDefault(); const inp = document.getElementById('workout-name'); appData.workouts.push({ id: Date.now(), name: inp.value.trim(), doneToday: false }); inp.value = ''; saveData(); renderRoutine(); }
+        function toggleWorkoutDone(id) { const w = appData.workouts.find(x => x.id === id); if (w) { w.doneToday = !w.doneToday; saveData(); renderRoutine(); } }
+        function deleteWorkout(id) { appData.workouts = appData.workouts.filter(x => x.id !== id); saveData(); renderRoutine(); }
+        function toggleMeal(id) { const m = appData.meals.find(x => x.id === id); if (m) { m.done = !m.done; saveData(); renderRoutine(); } }
+        function updateMealMenu(id, val) { const m = appData.meals.find(x => x.id === id); if (m) { m.menu = val; saveData(); } }
+        function resetMealsDay() { appData.meals.forEach(m => m.done = false); saveData(); renderRoutine(); }
+        function addWater(ml) { appData.waterMl = Number(appData.waterMl || 0) + ml; saveData(); renderRoutine(); showToast(`+${ml} ml de água!`, '💧'); }
+        function resetWaterToday() { appData.waterMl = 0; saveData(); renderRoutine(); }
+        function saveSleepHours() { const v = document.getElementById('sleep-hours-input').value; if (!v) return; appData.sleepHours = v; saveData(); renderRoutine(); showToast('Horas de sono salvas!', '😴'); }
+
+        // FINANÇAS
+        function populateFinanceMonths() {
+            const sel = document.getElementById('fin-month-filter');
+            if (!sel) return;
+            const currentVal = sel.value;
+            const months = [...new Set(appData.transactions.map(t => (t.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+            sel.innerHTML = `<option value="">Todos os meses</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+            sel.value = months.includes(currentVal) ? currentVal : '';
+        }
+        function handleTransactionSubmit(e) {
+            e.preventDefault();
+            appData.transactions.unshift({
+                id: Date.now(),
+                type: document.getElementById('fin-type').value,
+                desc: document.getElementById('fin-desc').value.trim(),
+                amount: parseFloat(document.getElementById('fin-amount').value),
+                date: document.getElementById('fin-date').value,
+                category: document.getElementById('fin-category').value
+            });
+            saveData();
+            e.target.reset();
+            document.getElementById('fin-date').value = getTodayStr();
+            renderFinanceModule();
+            showToast('Movimentação registrada!');
+        }
+        function renderFinanceModule() {
+            populateFinanceMonths();
+            const m = document.getElementById('fin-month-filter')?.value || '';
+            const tx = m ? appData.transactions.filter(t => (t.date || '').startsWith(m)) : appData.transactions;
+            const income = tx.filter(t => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const expense = tx.filter(t => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+            document.getElementById('fin-total-income').textContent = formatCurrency(income);
+            document.getElementById('fin-total-expense').textContent = formatCurrency(expense);
+            document.getElementById('fin-balance').textContent = formatCurrency(income - expense);
+
+            document.getElementById('fin-transactions-list').innerHTML = tx.length
+                ? tx.map(t => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${escapeHtml(t.desc)}</p>
+                            <span class="text-[10px] text-slate-400">${t.date} • ${escapeHtml(t.category)}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold ${t.type === 'entrada' ? 'text-emerald-600' : 'text-rose-500'}">${t.type === 'entrada' ? '+' : '-'} ${formatCurrency(t.amount)}</span>
+                            <button onclick="deleteTransaction(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                        </div>
+                    </div>
+                `).join('')
+                : `<p class="text-xs text-slate-400 text-center py-6">Nenhuma movimentação registrada.</p>`;
+
+            const totals = {};
+            FINANCE_CATEGORIES.forEach(c => totals[c] = 0);
+            tx.filter(t => t.type === 'saida').forEach(t => { totals[t.category] = (totals[t.category] || 0) + Number(t.amount || 0); });
+            document.getElementById('fin-categories-summary').innerHTML = FINANCE_CATEGORIES.map(c => {
+                const pct = expense ? Math.round((totals[c] / expense) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-[11px] font-bold mb-1"><span>${c}</span><span class="text-purple-600">${formatCurrency(totals[c])}</span></div>
+                        <div class="w-full bg-purple-100 rounded-full h-2 overflow-hidden"><div class="bg-purple-400 h-2 rounded-full" style="width:${pct}%"></div></div>
+                    </div>
+                `;
+            }).join('');
+
+            renderRecurring();
+            renderGoals();
+        }
+        function deleteTransaction(id) { appData.transactions = appData.transactions.filter(x => x.id !== id); saveData(); renderFinanceModule(); }
+
+        function handleRecurringSubmit(e) {
+            e.preventDefault();
+            if (!Array.isArray(appData.recurringExpenses)) appData.recurringExpenses = [];
+            appData.recurringExpenses.push({
+                id: Date.now(),
+                desc: document.getElementById('rec-desc').value.trim(),
+                amount: parseFloat(document.getElementById('rec-amount').value),
+                category: document.getElementById('rec-category').value
+            });
+            e.target.reset();
+            saveData();
+            renderRecurring();
+            showToast('Gasto recorrente salvo!');
+        }
+        function renderRecurring() {
+            const list = document.getElementById('fin-recurring-list');
+            const recs = appData.recurringExpenses || [];
+            list.innerHTML = recs.length
+                ? recs.map(r => `
+                    <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${escapeHtml(r.desc)}</p>
+                            <span class="text-[10px] text-slate-400">${r.category} • ${formatCurrency(r.amount)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="launchRecurring(${r.id})" class="text-[10px] font-bold bg-purple-400 hover:bg-purple-500 text-white px-2 py-1 rounded-lg">Lançar</button>
+                            <button onclick="deleteRecurring(${r.id})" class="text-slate-300 hover:text-rose-500 text-xs">✕</button>
+                        </div>
+                    </div>
+                `).join('')
+                : `<p class="text-[11px] text-slate-400 text-center py-2">Nenhum gasto fixo cadastrado.</p>`;
+        }
+        function launchRecurring(id) {
+            const r = (appData.recurringExpenses || []).find(x => x.id === id);
+            if (!r) return;
+            appData.transactions.unshift({ id: Date.now(), type: 'saida', desc: `${r.desc} (Recorrente)`, amount: r.amount, date: getTodayStr(), category: r.category });
+            saveData();
+            renderFinanceModule();
+            showToast(`"${r.desc}" lançado!`);
+        }
+        function deleteRecurring(id) { appData.recurringExpenses = (appData.recurringExpenses || []).filter(x => x.id !== id); saveData(); renderRecurring(); }
+
+        function handleGoalSubmit(e) {
+            e.preventDefault();
+            appData.goals.push({ id: Date.now(), name: document.getElementById('goal-name').value.trim(), target: parseFloat(document.getElementById('goal-target').value), saved: 0 });
+            e.target.reset();
+            saveData();
+            renderGoals();
+        }
+        function renderGoals() {
+            const list = document.getElementById('fin-goals-list');
+            list.innerHTML = appData.goals.length
+                ? appData.goals.map(g => {
+                    const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-50 space-y-1.5">
+                            <div class="flex justify-between text-xs font-bold"><span>${escapeHtml(g.name)}</span><button onclick="deleteGoal(${g.id})" class="text-slate-300 hover:text-rose-500">✕</button></div>
+                            <div class="flex justify-between text-[11px] text-purple-600 font-semibold"><span>${formatCurrency(g.saved)} / ${formatCurrency(g.target)}</span><span>${pct}%</span></div>
+                            <div class="w-full bg-purple-100 rounded-full h-2 overflow-hidden"><div class="bg-purple-400 h-2 rounded-full" style="width:${pct}%"></div></div>
+                            <div class="flex gap-1.5">
+                                <button onclick="addGoalValue(${g.id}, 50)" class="flex-1 text-[10px] font-bold bg-purple-100 text-purple-700 py-1 rounded-lg">+R$50</button>
+                                <button onclick="addGoalValue(${g.id}, 100)" class="flex-1 text-[10px] font-bold bg-purple-400 text-white py-1 rounded-lg">+R$100</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-[11px] text-slate-400 text-center py-2">Nenhuma meta criada.</p>`;
+        }
+        function addGoalValue(id, val) { const g = appData.goals.find(x => x.id === id); if (g) { g.saved = Math.max(0, g.saved + val); saveData(); renderGoals(); } }
+        function deleteGoal(id) { appData.goals = appData.goals.filter(x => x.id !== id); saveData(); renderGoals(); }
+
+        // MODO ESCURO
+        function applyDarkMode() {
+            document.body.classList.toggle('dark-mode', Boolean(appData.darkMode));
+            const icon = appData.darkMode ? '☀️' : '🌙';
+            const d = document.getElementById('dark-mode-btn-desktop');
+            const m = document.getElementById('dark-mode-btn-mobile');
+            if (d) d.textContent = icon;
+            if (m) m.textContent = icon;
+        }
+        function toggleDarkMode() { appData.darkMode = !appData.darkMode; saveData(); applyDarkMode(); }
+
+        // CONTAGEM REGRESSIVA ENEM
+        function updateEnemDate(val) { appData.enemDate = val; saveData(); renderEnemCountdown(); }
+        function renderEnemCountdown() {
+            const inp = document.getElementById('enem-date-input');
+            if (inp) inp.value = appData.enemDate || '2027-11-07';
+            const target = new Date((appData.enemDate || '2027-11-07') + 'T00:00:00');
+            const diff = Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
+            const el = document.getElementById('enem-countdown-text');
+            if (el) el.textContent = diff > 0 ? `Faltam ${diff} dias para o ENEM!` : (diff === 0 ? 'O ENEM é hoje! Boa prova! 🍀' : 'Data do ENEM já passou. Ajuste ao lado.');
+        }
+
+        // POMODORO
+        function formatPomo(sec) {
+            return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        }
+        function updatePomoUI() {
+            const txt = formatPomo(pomoSecondsLeft);
+            const disp = document.getElementById('pomo-display-desktop');
+            const btn = document.getElementById('pomo-toggle-desktop');
+            const mFab = document.getElementById('pomo-display-mobile-fab');
+            const mDisp = document.getElementById('pomo-display-mobile');
+            const mBtn = document.getElementById('pomo-toggle-mobile');
+            if (disp) disp.textContent = txt;
+            if (btn) btn.textContent = pomoRunning ? 'Pausar' : 'Iniciar';
+            if (mFab) mFab.textContent = txt;
+            if (mDisp) mDisp.textContent = txt;
+            if (mBtn) mBtn.textContent = pomoRunning ? 'Pausar' : 'Iniciar';
+        }
+        function setPomodoroMode(mins) {
+            pomoDuration = mins;
+            pomoRunning = false;
+            clearInterval(pomoInterval);
+            pomoSecondsLeft = mins * 60;
+            updatePomoUI();
+        }
+        function togglePomodoro() {
+            if (pomoRunning) {
+                pomoRunning = false;
+                clearInterval(pomoInterval);
+            } else {
+                pomoRunning = true;
+                pomoInterval = setInterval(() => {
+                    if (pomoSecondsLeft > 0) { pomoSecondsLeft--; updatePomoUI(); }
+                    else { clearInterval(pomoInterval); pomoRunning = false; showToast('Tempo finalizado! Faça uma pausa 🎉', '⏱'); updatePomoUI(); }
+                }, 1000);
+            }
+            updatePomoUI();
+        }
+        function resetPomodoro() { setPomodoroMode(pomoDuration); }
+        function toggleMobilePomoCard() { document.getElementById('pomo-mobile-card')?.classList.toggle('hidden'); }
+
+        // BACKUP & RESET
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `backup-painel-${getTodayStr()}.json`;
+            a.click();
+            showToast('Backup baixado!');
+        }
+        function importBackup(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    appData = { ...JSON.parse(JSON.stringify(defaultData)), ...parsed };
+                    saveData();
+                    applyDarkMode();
+                    renderEnemCountdown();
+                    updateMobileStreakBadge();
+                    switchModule(currentModule);
+                    showToast('Backup restaurado com sucesso!');
+                } catch {
+                    showToast('Arquivo inválido!', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+        }
+        function resetAllData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appData = JSON.parse(JSON.stringify(defaultData));
+            applyDarkMode();
+            renderEnemCountdown();
+            updateMobileStreakBadge();
+            switchModule('home');
+            showToast('Dados resetados!');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            populateSelects();
+            applyDarkMode();
+            renderEnemCountdown();
+            updatePomoUI();
+            updateMobileStreakBadge();
+            switchModule('home');
+
+            // Registrar Service Worker para uso Offline (PWA)
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(() => console.log('Service Worker registrado para uso offline!'))
+                    .catch(err => console.warn('Falha ao registrar Service Worker:', err));
+            }
+        });
+    </script>
+</body>
+</html>
